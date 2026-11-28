@@ -177,13 +177,17 @@ func (c *Check) Run() (err error) {
 		return
 	}
 
+	node.Self = c.node
+
 	dc, err := datacenter.Get(db, c.node.Datacenter)
 	if err != nil {
 		return
 	}
 
-	c.mtuInternal -= dc.GetOverlayMtu()
-	c.mtuInstance -= dc.GetInstanceMtu()
+	c.mtuExternal = dc.GetBaseExternalMtu()
+	c.mtuHost = dc.GetBaseInternalMtu()
+	c.mtuInternal = dc.GetOverlayMtu()
+	c.mtuInstance = dc.GetInstanceMtu()
 
 	err = c.host(db)
 	if err != nil {
