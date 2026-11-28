@@ -237,7 +237,7 @@ func (n *NetConf) oracleConfVnicMetal(db *database.Database) (err error) {
 	}
 
 	_, err = utils.ExecCombinedOutputLogged(
-		[]string{"File exists"},
+		nil,
 		"ip", "link",
 		"set", "dev", n.SpaceCloudVirtIface,
 		"netns", n.Namespace,
@@ -370,7 +370,7 @@ func (n *NetConf) oracleConfVnicVirt(db *database.Database) (err error) {
 	}
 
 	_, err = utils.ExecCombinedOutputLogged(
-		[]string{"File exists"},
+		nil,
 		"ip", "link",
 		"set", "dev", n.SpaceCloudIface,
 		"netns", n.Namespace,
