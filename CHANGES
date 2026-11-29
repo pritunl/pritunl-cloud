@@ -5,6 +5,7 @@ pritunl-cloud changelog
 
 Add disk shapes
 Add change streams support
+Fix fdb deploy loop on unbridged instance interface
 
 Version 2.2.3968.76 2026-10-05
 ------------------------------
