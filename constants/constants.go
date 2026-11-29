@@ -5,7 +5,7 @@ import (
 )
 
 const (
-	Version         = "2.2.3968.76"
+	Version         = "2.2.4023.49"
 	ImdsVersion     = 1
 	DatabaseVersion = 1
 	LogPath         = "/var/log/pritunl-cloud.log"
