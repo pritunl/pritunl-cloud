@@ -241,6 +241,11 @@ export default class PodDetailed extends React.Component<Props, State> {
 	}
 
 	onDiscard = (): void => {
+		if (this.draftsSyncTimeout) {
+			clearTimeout(this.draftsSyncTimeout)
+			this.draftsSyncTimeout = null
+		}
+
 		PodsStore.setDrafts(this.props.pod.id, [])
 		PodActions.commitDrafts({
 			...this.props.pod,
@@ -264,21 +269,6 @@ export default class PodDetailed extends React.Component<Props, State> {
 			saveDialog: false,
 		});
 
-		let changed = false
-		PodsStore.addChangeListen((): void => {
-			changed = true
-			if (!this.state.changed) {
-				this.setState({
-					...this.state,
-					pod: null,
-					changed: false,
-					unitChanged: false,
-				});
-				this.props.onMode(this.props.mode === "edit" ?
-					"view" : this.props.mode);
-			}
-		});
-
 		let pod = this.state.pod
 		if (!pod && this.props.pod.drafts?.length) {
 			pod = {
@@ -291,6 +281,13 @@ export default class PodDetailed extends React.Component<Props, State> {
 			unit.deploy_spec = ""
 		}
 
+		let drafts: PodTypes.Unit[]
+		if (this.draftsSyncTimeout) {
+			clearTimeout(this.draftsSyncTimeout)
+			this.draftsSyncTimeout = null
+			drafts = pod.units
+		}
+
 		PodActions.commit(pod).then((): void => {
 			this.setState({
 				...this.state,
@@ -300,25 +297,36 @@ export default class PodDetailed extends React.Component<Props, State> {
 				disabled: false,
 			});
 
+			let synced = (): void => {
+				PodsStore.addChangeListen((): void => {
+					if (!this.state.changed) {
+						this.setState({
+							...this.state,
+							pod: null,
+							changed: false,
+							unitChanged: false,
+						});
+						this.props.onMode(this.props.mode === "edit" ?
+							"view" : this.props.mode);
+					}
+				});
+			}
+			PodActions.sync(true).then(synced, synced)
+
 			setTimeout((): void => {
-				if (!changed && !this.state.changed) {
-					this.setState({
-						...this.state,
-						message: '',
-						pod: null,
-						changed: false,
-						unitChanged: false,
-					});
-					this.props.onMode(this.props.mode === "edit" ?
-						"view" : this.props.mode);
-				} else {
-					this.setState({
-						...this.state,
-						message: '',
-					});
-				}
+				this.setState({
+					...this.state,
+					message: '',
+				});
 			}, 3000);
 		}).catch((): void => {
+			if (drafts && this.state.pod?.units === drafts) {
+				PodActions.commitDrafts({
+					...this.props.pod,
+					drafts: drafts,
+				})
+			}
+
 			this.setState({
 				...this.state,
 				message: '',
