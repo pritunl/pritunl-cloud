@@ -308,17 +308,21 @@ export default class Pods extends React.Component<{}, State> {
 				pod={activePod}
 				unitId={this.state.unitId}
 				onUnitSelect={(unitId: string): void => {
-					this.setState({
-						...this.state,
-						unitId: unitId,
+					this.setState((state: State): State => {
+						return {
+							...state,
+							unitId: unitId,
+						};
 					});
 				}}
 				mode={this.state.mode}
 				onMode={(mode: string) => {
-					this.setState({
-						...this.state,
-						mode: mode,
-					})
+					this.setState((state: State): State => {
+						return {
+							...state,
+							mode: mode,
+						};
+					});
 				}}
 				settings={this.state.settings}
 				toggleSettings={() => {
