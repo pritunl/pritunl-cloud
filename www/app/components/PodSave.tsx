@@ -1,9 +1,10 @@
 /// <reference path="../References.d.ts"/>
 import * as React from 'react';
 import * as Blueprint from '@blueprintjs/core';
-import * as Theme from '../Theme';
 import * as PodTypes from '../types/PodTypes';
 import PodDiff from './PodDiff';
+import PodDiffStat from './PodDiffStat';
+import PodDiffTitle from './PodDiffTitle';
 
 interface Props {
 	open: boolean;
@@ -24,12 +25,10 @@ interface State {
 	stats: {[id: string]: Stat};
 }
 
-const statBlocks = 5;
-const minusSign = String.fromCharCode(0x2212);
-
 const css = {
 	dialog: {
-		width: '630px',
+		width: '90%',
+		maxWidth: '740px',
 		position: 'absolute',
 	} as React.CSSProperties,
 	scroll: {
@@ -38,16 +37,13 @@ const css = {
 		overflowY: 'auto',
 		borderBottomStyle: 'solid',
 	} as React.CSSProperties,
+	body: {
+		margin: '30px 40px',
+	} as React.CSSProperties,
 	footer: {
 		marginTop: '15px',
 	} as React.CSSProperties,
 	panel: {
-		padding: 0,
-		boxShadow: 'none',
-		borderStyle: 'solid',
-	} as React.CSSProperties,
-	panelDiff: {
-		marginTop: '12px',
 		padding: 0,
 		boxShadow: 'none',
 		borderStyle: 'solid',
@@ -61,9 +57,6 @@ const css = {
 		padding: '6px 10px',
 		borderTopStyle: 'solid',
 	} as React.CSSProperties,
-	editor: {
-		borderTopStyle: 'solid',
-	} as React.CSSProperties,
 	icon: {
 		flex: 'none',
 		marginRight: '7px',
@@ -71,51 +64,12 @@ const css = {
 	title: {
 		fontWeight: 'bold',
 	} as React.CSSProperties,
-	name: {
-		minWidth: 0,
-		overflow: 'hidden',
-		textOverflow: 'ellipsis',
-		whiteSpace: 'nowrap',
-		fontFamily: Theme.monospaceFont,
-		fontWeight: Theme.monospaceWeight,
-		fontSize: '13px',
-	} as React.CSSProperties,
-	tag: {
+	count: {
 		flex: 'none',
 		marginLeft: '8px',
 	} as React.CSSProperties,
-	stat: {
-		alignItems: 'baseline',
-		flex: 'none',
-		marginLeft: 'auto',
-		paddingLeft: '10px',
-	} as React.CSSProperties,
-	statCount: {
-		minWidth: '26px',
-		marginLeft: '4px',
-		textAlign: 'right',
-		whiteSpace: 'nowrap',
-		fontFamily: Theme.monospaceFont,
-		fontWeight: Theme.monospaceWeight,
-		fontSize: '12px',
-	} as React.CSSProperties,
-	statBlocks: {
-		alignItems: 'center',
-		marginLeft: '6px',
-	} as React.CSSProperties,
-	statBlock: {
-		width: '8px',
-		height: '8px',
-		marginLeft: '2px',
-		borderRadius: '1px',
-		backgroundColor: 'currentColor',
-	} as React.CSSProperties,
-	statBlockNone: {
-		width: '8px',
-		height: '8px',
-		marginLeft: '2px',
-		borderRadius: '1px',
-		backgroundColor: 'rgba(138, 155, 168, 0.3)',
+	diff: {
+		marginTop: '12px',
 	} as React.CSSProperties,
 };
 
@@ -166,62 +120,6 @@ export default class PodSave extends React.Component<Props, State> {
 		return stat;
 	}
 
-	renderStat(stat: Stat): JSX.Element {
-		let additions = stat ? stat.additions : 0;
-		let deletions = stat ? stat.deletions : 0;
-		let total = additions + deletions;
-
-		let addBlocks = additions;
-		let delBlocks = deletions;
-		if (total > statBlocks) {
-			addBlocks = Math.round(additions / total * statBlocks);
-			addBlocks = Math.max(addBlocks, additions ? 1 : 0);
-			addBlocks = Math.min(addBlocks,
-				deletions ? statBlocks - 1 : statBlocks);
-			delBlocks = statBlocks - addBlocks;
-		}
-
-		let blocks: JSX.Element[] = [];
-		for (let i = 0; i < statBlocks; i++) {
-			if (i < addBlocks) {
-				blocks.push(<span
-					key={i}
-					className="bp5-text-intent-success"
-					style={css.statBlock}
-				/>);
-			} else if (i < addBlocks + delBlocks) {
-				blocks.push(<span
-					key={i}
-					className="bp5-text-intent-danger"
-					style={css.statBlock}
-				/>);
-			} else {
-				blocks.push(<span key={i} style={css.statBlockNone}/>);
-			}
-		}
-
-		let counts: JSX.Element;
-		if (stat) {
-			counts = <React.Fragment>
-				<span
-					className="bp5-text-intent-success"
-					style={css.statCount}
-				>+{additions}</span>
-				<span
-					className="bp5-text-intent-danger"
-					style={css.statCount}
-				>{minusSign}{deletions}</span>
-			</React.Fragment>;
-		}
-
-		return <div className="layout horizontal" style={css.stat}>
-			{counts}
-			<div className="layout horizontal" style={css.statBlocks}>
-				{blocks}
-			</div>
-		</div>;
-	}
-
 	render(): JSX.Element {
 		let rows: JSX.Element[] = [];
 		let diffs: JSX.Element[] = [];
@@ -231,18 +129,13 @@ export default class PodSave extends React.Component<Props, State> {
 		};
 		for (let change of (this.props.changes || [])) {
 			let tagLabel = "modified";
-			let tagClass = "bp5-tag bp5-minimal bp5-intent-primary";
+			let tagClass = "bp5-intent-primary";
 			if (change.new) {
 				tagLabel = "new";
-				tagClass = "bp5-tag bp5-minimal bp5-intent-success";
+				tagClass = "bp5-intent-success";
 			} else if (change.delete) {
 				tagLabel = "deleted";
-				tagClass = "bp5-tag bp5-minimal bp5-intent-danger";
-			}
-
-			let iconClass = "bp5-icon-standard bp5-text-muted bp5-icon-server";
-			if (change.kind === "image") {
-				iconClass = "bp5-icon-standard bp5-text-muted bp5-icon-compressed";
+				tagClass = "bp5-intent-danger";
 			}
 
 			let stat = this.getStat(change);
@@ -253,48 +146,38 @@ export default class PodSave extends React.Component<Props, State> {
 				total = null;
 			}
 
-			let label = <React.Fragment>
-				<span className={iconClass} style={css.icon}/>
-				<span style={css.name}>{change.name}</span>
-				<span className={tagClass} style={css.tag}>{tagLabel}</span>
-			</React.Fragment>;
-
 			rows.push(<div
 				key={change.id}
 				className="layout horizontal bp5-border"
 				style={css.row}
 			>
-				{label}
-				{this.renderStat(stat)}
+				<PodDiffTitle
+					kind={change.kind}
+					name={change.name}
+					tag={tagLabel}
+					tagClass={tagClass}
+					stat={stat}
+				/>
 			</div>);
 
-			diffs.push(<div
-				key={change.id}
-				className="bp5-card bp5-border"
-				style={css.panelDiff}
-			>
-				<div
-					className="layout horizontal bp5-card-header"
-					style={css.header}
-				>
-					{label}
-					{this.renderStat(stat)}
-				</div>
-				<div className="bp5-border" style={css.editor}>
-					<PodDiff
-						original={change.original}
-						modified={change.modified}
-						onStat={(additions: number, deletions: number): void => {
-							this.onStat(change, additions, deletions);
-						}}
-					/>
-				</div>
+			diffs.push(<div key={change.id} style={css.diff}>
+				<PodDiff
+					kind={change.kind}
+					name={change.name}
+					tag={tagLabel}
+					tagClass={tagClass}
+					original={change.original}
+					modified={change.modified}
+					onStat={(additions: number, deletions: number): void => {
+						this.onStat(change, additions, deletions);
+					}}
+				/>
 			</div>);
 		}
 
 		let body: JSX.Element;
 		if (rows.length) {
-			body = <div className="bp5-dialog-body">
+			body = <div className="bp5-dialog-body" style={css.body}>
 				<div className="bp5-card bp5-border" style={css.panel}>
 					<div
 						className="layout horizontal bp5-card-header"
@@ -307,16 +190,16 @@ export default class PodSave extends React.Component<Props, State> {
 						<span style={css.title}>Changed Units</span>
 						<span
 							className="bp5-tag bp5-minimal bp5-round"
-							style={css.tag}
+							style={css.count}
 						>{rows.length}</span>
-						{this.renderStat(total)}
+						<PodDiffStat stat={total}/>
 					</div>
 					{rows}
 				</div>
 				{diffs}
 			</div>;
 		} else {
-			body = <div className="bp5-dialog-body">
+			body = <div className="bp5-dialog-body" style={css.body}>
 				<Blueprint.Callout
 					intent="primary"
 				>No unit changes to save</Blueprint.Callout>
