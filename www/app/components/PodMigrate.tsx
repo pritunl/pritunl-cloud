@@ -8,9 +8,7 @@ import * as PodActions from '../actions/PodActions';
 import * as Alert from '../Alert';
 import * as Theme from '../Theme';
 import * as MiscUtils from '../utils/MiscUtils';
-
-import * as MonacoEditor from "@monaco-editor/react"
-import * as Monaco from "monaco-editor"
+import PodDiff from './PodDiff';
 
 interface Props {
 	disabled: boolean;
@@ -32,8 +30,12 @@ interface State {
 
 const css = {
 	dialog: {
-		width: '630px',
+		width: '90%',
+		maxWidth: '740px',
 		position: 'absolute',
+	} as React.CSSProperties,
+	body: {
+		margin: '20px 20px 0 20px',
 	} as React.CSSProperties,
 	label: {
 		width: '100%',
@@ -47,6 +49,10 @@ const css = {
 	} as React.CSSProperties,
 	commit: {
 		fontFamily: Theme.monospaceFont,
+	} as React.CSSProperties,
+	commitId: {
+		fontFamily: Theme.monospaceFont,
+		fontWeight: Theme.monospaceWeight,
 	} as React.CSSProperties,
 	muted: {
 		opacity: 0.75,
@@ -358,32 +364,26 @@ export default class PodMigrate extends React.Component<Props, State> {
 
 		let editor: JSX.Element
 		if (this.state.currentCommit?.data && this.state.migrateCommit?.data) {
+			let unit = (this.props.pod.units || []).find(
+				(unit): boolean => unit.id === this.props.unit.id)
+
 			editor = <div style={css.editorBox}>
-				<MonacoEditor.DiffEditor
-					height="500px"
-					width="100%"
-					theme={Theme.getEditorTheme()}
+				<PodDiff
+					kind={this.props.unit.kind}
+					name={unit ? unit.name : this.state.migrateCommit.name}
+					tag={<React.Fragment>
+						<span style={css.commitId}>
+							{this.state.currentCommit.id.substring(12)}
+						</span>
+						<span
+							className="bp5-icon-standard bp5-text-muted bp5-icon-caret-right"
+						/>
+						<span style={css.commitId}>
+							{this.state.migrateCommit.id.substring(12)}
+						</span>
+					</React.Fragment>}
 					original={this.state.currentCommit.data}
 					modified={this.state.migrateCommit.data}
-					originalLanguage="markdown"
-					modifiedLanguage="markdown"
-					options={{
-						folding: false,
-						fontSize: 10,
-						fontFamily: Theme.monospaceFont,
-						fontWeight: Theme.monospaceWeight,
-						renderSideBySide: false,
-						readOnly: true,
-						automaticLayout: true,
-						formatOnPaste: true,
-						formatOnType: true,
-						rulers: [80],
-						scrollBeyondLastLine: false,
-						minimap: {
-							enabled: false,
-						},
-						wordWrap: "on",
-					}}
 				/>
 			</div>
 		} else if (this.state.mismatchCommits) {
@@ -409,7 +409,7 @@ export default class PodMigrate extends React.Component<Props, State> {
 			portalContainer={document.body}
 			onClose={this.closeDialog}
 		>
-			<div className="bp5-dialog-body">
+			<div className="bp5-dialog-body" style={css.body}>
 				Migrate the selected deployments
 				{itemsList}
 				<label
