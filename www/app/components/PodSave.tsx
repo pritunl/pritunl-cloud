@@ -1,6 +1,7 @@
 /// <reference path="../References.d.ts"/>
 import * as React from 'react';
 import * as Blueprint from '@blueprintjs/core';
+import * as Icons from '@blueprintjs/icons';
 import * as PodTypes from '../types/PodTypes';
 import PodDiff from './PodDiff';
 import PodDiffStat from './PodDiffStat';
@@ -9,9 +10,10 @@ import PodDiffTitle from './PodDiffTitle';
 interface Props {
 	open: boolean;
 	disabled: boolean;
+	discard?: boolean;
 	changes: PodTypes.UnitChange[];
 	onClose: () => void;
-	onSave: () => void;
+	onConfirm: () => void;
 }
 
 interface Stat {
@@ -42,6 +44,9 @@ const css = {
 	} as React.CSSProperties,
 	footer: {
 		marginTop: '15px',
+	} as React.CSSProperties,
+	warning: {
+		marginBottom: '12px',
 	} as React.CSSProperties,
 	panel: {
 		padding: 0,
@@ -175,9 +180,34 @@ export default class PodSave extends React.Component<Props, State> {
 			</div>);
 		}
 
+		let title = "Save Pod Changes";
+		let emptyLabel = "No unit changes to save";
+		let confirmLabel = "Save";
+		let confirmClass = "bp5-button bp5-intent-success bp5-icon-tick";
+		let confirmDisabled = this.props.disabled || !rows.length;
+		let warning: JSX.Element;
+		if (this.props.discard) {
+			title = "Discard Pod Changes";
+			emptyLabel = "No unit changes to discard";
+			confirmLabel = "Discard Changes";
+			confirmClass = "bp5-button bp5-intent-danger bp5-icon-cross";
+			confirmDisabled = this.props.disabled;
+			warning = <Blueprint.Callout
+				intent="danger"
+				title="These changes will be discarded"
+				icon={<Icons.WarningSign/>}
+				style={css.warning}
+			>
+				All unsaved changes to this pod will be permanently lost.
+				Modified units return to their last saved version, new units
+				are removed and deleted units are restored.
+			</Blueprint.Callout>;
+		}
+
 		let body: JSX.Element;
 		if (rows.length) {
 			body = <div className="bp5-dialog-body" style={css.body}>
+				{warning}
 				<div className="bp5-card bp5-border" style={css.panel}>
 					<div
 						className="layout horizontal bp5-card-header"
@@ -200,14 +230,15 @@ export default class PodSave extends React.Component<Props, State> {
 			</div>;
 		} else {
 			body = <div className="bp5-dialog-body" style={css.body}>
+				{warning}
 				<Blueprint.Callout
 					intent="primary"
-				>No unit changes to save</Blueprint.Callout>
+				>{emptyLabel}</Blueprint.Callout>
 			</div>;
 		}
 
 		return <Blueprint.Dialog
-			title="Save Pod Changes"
+			title={title}
 			style={css.dialog}
 			isOpen={this.props.open}
 			usePortal={true}
@@ -225,11 +256,11 @@ export default class PodSave extends React.Component<Props, State> {
 						onClick={this.props.onClose}
 					>Cancel</button>
 					<button
-						className="bp5-button bp5-intent-success bp5-icon-tick"
+						className={confirmClass}
 						type="button"
-						disabled={this.props.disabled || !rows.length}
-						onClick={this.props.onSave}
-					>Save</button>
+						disabled={confirmDisabled}
+						onClick={this.props.onConfirm}
+					>{confirmLabel}</button>
 				</div>
 			</div>
 		</Blueprint.Dialog>;
