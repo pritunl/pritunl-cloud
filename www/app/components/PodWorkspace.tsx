@@ -268,6 +268,13 @@ export default class PodWorkspace extends React.Component<Props, State> {
 				this.props.activeUnitId !== prevProps.activeUnitId &&
 				this.props.activeUnitId !== this.state.activeUnitId) {
 			this.onUnitSelect(this.props.activeUnitId)
+			return
+		}
+
+		let activeUnit = this.getActiveUnit()
+		let activeUnitId = activeUnit ? activeUnit.id : ""
+		if (activeUnitId !== this.state.activeUnitId) {
+			this.onUnitSelect(activeUnitId)
 		}
 	}
 
@@ -445,7 +452,8 @@ export default class PodWorkspace extends React.Component<Props, State> {
 			...(this.props.pod.units || []),
 		]
 
-		let activeUnit = units.find(unit => unit.id === this.state.activeUnitId)
+		let activeUnit = units.find(
+			unit => unit.id === this.state.activeUnitId && !unit.delete)
 		if (!activeUnit) {
 			for (let unit of units) {
 				if (!unit.delete) {
@@ -480,7 +488,7 @@ export default class PodWorkspace extends React.Component<Props, State> {
 		]
 
 		let activeIndex = units.findIndex(
-			unit => unit.id === this.state.activeUnitId)
+			unit => unit.id === this.state.activeUnitId && !unit.delete)
 		if (activeIndex === -1) {
 			for (let i = 0; i < units.length; i++) {
 				if (!units[i].delete) {
@@ -557,26 +565,45 @@ export default class PodWorkspace extends React.Component<Props, State> {
 		]
 
 		let index = this.getActiveUnitIndex()
-		if (index !== -1) {
-			let unit = units[index]
-			units[index] = {
-				id: unit.id,
-				delete: true,
+		if (index === -1) {
+			return
+		}
+
+		units[index] = {
+			id: units[index].id,
+			delete: true,
+		}
+
+		let nextUnit: PodTypes.Unit
+		for (let i = index + 1; i < units.length; i++) {
+			if (!units[i].delete) {
+				nextUnit = units[i]
+				break
 			}
 		}
+		if (!nextUnit) {
+			for (let i = index - 1; i >= 0; i--) {
+				if (!units[i].delete) {
+					nextUnit = units[i]
+					break
+				}
+			}
+		}
+		let nextUnitId = nextUnit ? nextUnit.id : ""
 
 		this.setState({
 			...this.state,
-			activeUnitId: "",
+			activeUnitId: nextUnitId,
+			diffCommit: null,
+			diffChanged: false,
 		})
+		if (this.props.onActiveUnit) {
+			this.props.onActiveUnit(nextUnitId)
+		}
 		this.props.onEdit(units)
 
-		let activeUnit = this.getActiveUnit()
-		if (this.props.onActiveUnit) {
-			this.props.onActiveUnit(activeUnit ? activeUnit.id : "")
-		}
-		if (activeUnit && !activeUnit.new) {
-			PodActions.syncUnit(this.props.pod.id, activeUnit.id);
+		if (nextUnit && !nextUnit.new) {
+			this.syncUnit(nextUnitId)
 		}
 	}
 
@@ -622,7 +649,7 @@ export default class PodWorkspace extends React.Component<Props, State> {
 		let units = [
 			...(this.props.pod.units || []),
 		]
-		let activeUnit = units.find(unit => unit.id === unitId)
+		let activeUnit = units.find(unit => unit.id === unitId && !unit.delete)
 
 		this.setState({
 			...this.state,
