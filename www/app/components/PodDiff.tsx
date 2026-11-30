@@ -1,11 +1,17 @@
 /// <reference path="../References.d.ts"/>
 import * as React from 'react';
 import * as Theme from '../Theme';
+import * as PodTypes from '../types/PodTypes';
+import PodDiffTitle from './PodDiffTitle';
 
 import * as MonacoEditor from "@monaco-editor/react"
 import * as Monaco from "monaco-editor"
 
 interface Props {
+	kind?: string;
+	name: string;
+	tag?: React.ReactNode;
+	tagClass?: string;
 	original: string;
 	modified: string;
 	onStat?: (additions: number, deletions: number) => void;
@@ -13,6 +19,7 @@ interface Props {
 
 interface State {
 	height: number;
+	stat: PodTypes.DiffStat;
 }
 
 const lineHeight = 15;
@@ -41,6 +48,21 @@ const options: Monaco.editor.IDiffEditorConstructionOptions = {
 	wordWrap: "on",
 };
 
+const css = {
+	box: {
+		padding: 0,
+		boxShadow: 'none',
+		borderStyle: 'solid',
+	} as React.CSSProperties,
+	header: {
+		alignItems: 'center',
+		padding: '7px 10px',
+	} as React.CSSProperties,
+	editor: {
+		borderTopStyle: 'solid',
+	} as React.CSSProperties,
+};
+
 function clampHeight(height: number): number {
 	return Math.max(minHeight, Math.min(maxHeight, Math.ceil(height)));
 }
@@ -59,6 +81,7 @@ export default class PodDiff extends React.Component<Props, State> {
 
 		this.state = {
 			height: clampHeight(lines * lineHeight),
+			stat: null,
 		};
 	}
 
@@ -98,7 +121,7 @@ export default class PodDiff extends React.Component<Props, State> {
 	}
 
 	syncStat = (): void => {
-		if (!this.editor || !this.props.onStat) {
+		if (!this.editor) {
 			return;
 		}
 
@@ -127,7 +150,25 @@ export default class PodDiff extends React.Component<Props, State> {
 			additions = 0;
 		}
 
-		this.props.onStat(additions, deletions);
+		this.setState((state: State): State => {
+			if (state.stat && state.stat.additions === additions &&
+				state.stat.deletions === deletions) {
+
+				return null;
+			}
+
+			return {
+				...state,
+				stat: {
+					additions: additions,
+					deletions: deletions,
+				},
+			};
+		});
+
+		if (this.props.onStat) {
+			this.props.onStat(additions, deletions);
+		}
 	}
 
 	syncHeight = (): void => {
@@ -144,25 +185,45 @@ export default class PodDiff extends React.Component<Props, State> {
 		}
 
 		let height = clampHeight(contentHeight);
-		if (height !== this.state.height) {
-			this.setState({
-				...this.state,
+		this.setState((state: State): State => {
+			if (state.height === height) {
+				return null;
+			}
+
+			return {
+				...state,
 				height: height,
-			});
-		}
+			};
+		});
 	}
 
 	render(): JSX.Element {
-		return <MonacoEditor.DiffEditor
-			height={this.state.height + "px"}
-			width="100%"
-			theme={Theme.getEditorTheme()}
-			original={this.props.original}
-			modified={this.props.modified}
-			originalLanguage="markdown"
-			modifiedLanguage="markdown"
-			options={options}
-			onMount={this.onMount}
-		/>;
+		return <div className="bp5-card bp5-border" style={css.box}>
+			<div
+				className="layout horizontal bp5-card-header"
+				style={css.header}
+			>
+				<PodDiffTitle
+					kind={this.props.kind}
+					name={this.props.name}
+					tag={this.props.tag}
+					tagClass={this.props.tagClass}
+					stat={this.state.stat}
+				/>
+			</div>
+			<div className="bp5-border" style={css.editor}>
+				<MonacoEditor.DiffEditor
+					height={this.state.height + "px"}
+					width="100%"
+					theme={Theme.getEditorTheme()}
+					original={this.props.original}
+					modified={this.props.modified}
+					originalLanguage="markdown"
+					modifiedLanguage="markdown"
+					options={options}
+					onMount={this.onMount}
+				/>
+			</div>
+		</div>;
 	}
 }
