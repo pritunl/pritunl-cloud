@@ -364,7 +364,7 @@ export default class PodDeploymentEdit extends React.Component<Props, State> {
 							},
 							{
 								label: 'Host IPv4',
-								value: deployment.instance_data.host_ips,
+								value: deployment.instance_data?.host_ips,
 								copy: true,
 							},
 						]}
