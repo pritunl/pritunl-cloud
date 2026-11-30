@@ -105,6 +105,10 @@ export default class ConfirmButton extends React.Component<Props, State> {
 	}
 
 	closeDialogConfirm = (): void => {
+		if (!this.state.dialog) {
+			return;
+		}
+
 		this.setState({
 			...this.state,
 			dialog: false,
