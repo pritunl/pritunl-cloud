@@ -39,6 +39,11 @@ export interface UnitChange {
 	modified?: string;
 }
 
+export interface DiffStat {
+	additions?: number;
+	deletions?: number;
+}
+
 export interface PodUnit {
 	id?: string;
 	kind?: string;
