@@ -37,6 +37,7 @@ interface State {
 	changed: boolean;
 	unitChanged: boolean;
 	saveDialog: boolean;
+	discardDialog: boolean;
 	message: string;
 	pod: PodTypes.Pod;
 }
@@ -126,6 +127,7 @@ export default class PodDetailed extends React.Component<Props, State> {
 			changed: false,
 			unitChanged: false,
 			saveDialog: false,
+			discardDialog: false,
 			message: '',
 			pod: null,
 		};
@@ -221,6 +223,38 @@ export default class PodDetailed extends React.Component<Props, State> {
 		}
 
 		this.onSave()
+	}
+
+	onDiscardDialog = (): void => {
+		this.setState({
+			...this.state,
+			discardDialog: true,
+		});
+	}
+
+	onDiscardConfirm = (): void => {
+		if (!this.state.discardDialog) {
+			return
+		}
+
+		this.onDiscard()
+	}
+
+	onDiscard = (): void => {
+		PodsStore.setDrafts(this.props.pod.id, [])
+		PodActions.commitDrafts({
+			...this.props.pod,
+			drafts: [],
+		}, true)
+
+		this.setState({
+			...this.state,
+			changed: false,
+			unitChanged: false,
+			discardDialog: false,
+			pod: null,
+		});
+		this.props.onMode("view")
 	}
 
 	onSave = (): void => {
@@ -501,6 +535,9 @@ export default class PodDetailed extends React.Component<Props, State> {
 			}
 		}
 
+		let unitChanges = this.getUnitChanges()
+		let hasUnitChanges = !!unitChanges.length
+
 		return <div
 			style={css.card}
 			className="bp5-card layout vertical flex"
@@ -623,7 +660,7 @@ export default class PodDetailed extends React.Component<Props, State> {
 				changed={this.state.changed || hasDrafts}
 				disabled={this.state.disabled}
 				light={true}
-				cancelConfirm={true}
+				cancelConfirm={!hasUnitChanges}
 				cancelConfirmMsg="Clear unsaved pod changes?"
 				buttons={<button
 					className="bp5-button bp5-icon-undo"
@@ -635,34 +672,34 @@ export default class PodDetailed extends React.Component<Props, State> {
 				>
 					Restore Deleted Units
 				</button>}
-				onCancel={(): void => {
-					PodsStore.setDrafts(this.props.pod.id, [])
-					PodActions.commitDrafts({
-						...this.props.pod,
-						drafts: [],
-					}, true)
-
-					this.setState({
-						...this.state,
-						changed: false,
-						unitChanged: false,
-						pod: null,
-					});
-					this.props.onMode("view")
-				}}
+				onCancel={hasUnitChanges ?
+					this.onDiscardDialog : this.onDiscard}
 				onSave={this.onSaveDialog}
 			/>
 			<PodSave
 				open={this.state.saveDialog}
 				disabled={this.state.disabled}
-				changes={this.state.saveDialog ? this.getUnitChanges() : null}
+				changes={this.state.saveDialog ? unitChanges : null}
 				onClose={(): void => {
 					this.setState({
 						...this.state,
 						saveDialog: false,
 					});
 				}}
-				onSave={this.onSaveConfirm}
+				onConfirm={this.onSaveConfirm}
+			/>
+			<PodSave
+				open={this.state.discardDialog}
+				disabled={this.state.disabled}
+				discard={true}
+				changes={this.state.discardDialog ? unitChanges : null}
+				onClose={(): void => {
+					this.setState({
+						...this.state,
+						discardDialog: false,
+					});
+				}}
+				onConfirm={this.onDiscardConfirm}
 			/>
 		</div>;
 	}
