@@ -71,8 +71,10 @@ export default class Help extends React.Component<Props, State> {
 		let helpContent: string | JSX.Element | JSX.Element[];
 		if (this.props.contents) {
 			helpContent = [];
-			for (let content of this.props.contents) {
-				helpContent.push(<div>{content}</div>);
+			for (let i = 0; i < this.props.contents.length; i++) {
+				helpContent.push(
+					<div key={'content-' + i}>{this.props.contents[i]}</div>,
+				);
 			}
 		} else {
 			helpContent = this.props.content;
@@ -113,7 +115,7 @@ export default class Help extends React.Component<Props, State> {
 					}}
 				>
 					<div className="bp5-dialog-body">
-						{this.props.content}
+						{helpContent}
 						{examplesElem}
 					</div>
 					<div className="bp5-dialog-footer">
