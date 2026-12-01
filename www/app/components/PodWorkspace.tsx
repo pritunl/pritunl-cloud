@@ -700,7 +700,7 @@ export default class PodWorkspace extends React.Component<Props, State> {
 			}
 		}
 
-		if (!this.props.unitChanged && mode !== "edit") {
+		if (mode !== "edit") {
 			expandLeft = true
 			expandRight = false
 		}
