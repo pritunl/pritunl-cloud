@@ -4,7 +4,7 @@ import * as MiscUtils from '../utils/MiscUtils';
 import * as ZoneTypes from '../types/ZoneTypes';
 import * as DatacenterTypes from '../types/DatacenterTypes';
 import ZoneDetailed from './ZoneDetailed';
-import DatacentersStore from '../stores/DatacentersStore';
+import CompletionStore from '../stores/CompletionStore';
 
 interface Props {
 	zone: ZoneTypes.ZoneRo;
@@ -100,8 +100,7 @@ export default class Zone extends React.Component<Props, {}> {
 			...css.card,
 		};
 
-		let datacenter = DatacentersStore.datacenter(
-			this.props.zone.datacenter);
+		let datacenter = CompletionStore.datacenter(zone.datacenter);
 
 		return <div
 			className="bp5-card bp5-row"
