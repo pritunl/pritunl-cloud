@@ -98,6 +98,7 @@ export interface Runtime {
 	load1?: number;
 	load5?: number;
 	load15?: number;
+	kernel?: string;
 	disks?: Disk[];
 	mounts?: Mount[];
 	interfaces?: Interface[];
