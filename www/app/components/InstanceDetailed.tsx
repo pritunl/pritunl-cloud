@@ -1695,6 +1695,10 @@ export default class InstanceDetailed extends React.Component<Props, State> {
 
 		let instanceFields: PageInfos.Field[] = [
 			{
+				label: 'Kernel Version',
+				value: this.props.instance.runtime?.kernel || 'Unknown',
+			},
+			{
 				label: 'QEMU Version',
 				value: this.props.instance.qemu_version || 'Unknown',
 			},
