@@ -1655,6 +1655,10 @@ export default class NodeDetailed extends React.Component<Props, State> {
 				value: node.hostname || 'Unknown',
 			},
 			{
+				label: 'Kernel Version',
+				value: this.props.node.runtime?.kernel || 'Unknown',
+			},
+			{
 				label: 'Private IPv4',
 				value: privateIps,
 				copy: true,
