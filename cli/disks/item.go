@@ -2,7 +2,6 @@ package disks
 
 import (
 	"fmt"
-	"github.com/pritunl/pritunl-cloud/instance"
 	"image/color"
 	"strings"
 
@@ -17,6 +16,7 @@ import (
 	"github.com/pritunl/pritunl-cloud/errortypes"
 	"github.com/pritunl/pritunl-cloud/event"
 	"github.com/pritunl/pritunl-cloud/image"
+	"github.com/pritunl/pritunl-cloud/instance"
 	"github.com/sirupsen/logrus"
 )
 
