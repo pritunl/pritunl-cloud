@@ -25,6 +25,7 @@ func Commit(db *database.Database, group interface{}, fields set.Set) (
 
 	selector := database.SelectFields(group, set.NewSet("_id"))
 	updated := database.SelectFields(group, fields)
+
 	_, err = coll.UpdateOne(
 		db,
 		selector,
@@ -54,8 +55,8 @@ func Get(db *database.Database, group string, key string) (
 			"_id": group,
 		},
 		options.FindOne().SetProjection(&bson.D{
-				{key, 1},
-			}),
+			{key, 1},
+		}),
 	).Decode(grp)
 	if err != nil {
 		err = database.ParseError(err)
@@ -80,6 +81,7 @@ func Set(db *database.Database, group string, key string, val interface{}) (
 	err error) {
 
 	coll := db.Settings()
+
 	_, err = coll.UpdateOne(
 		db,
 		&bson.M{
@@ -104,6 +106,7 @@ func Unset(db *database.Database, group string, key string) (
 	err error) {
 
 	coll := db.Settings()
+
 	_, err = coll.UpdateOne(
 		db,
 		&bson.M{
@@ -111,7 +114,7 @@ func Unset(db *database.Database, group string, key string) (
 		},
 		&bson.M{
 			"$unset": &bson.M{
-				key: 1,
+				key: "",
 			},
 		},
 		options.UpdateOne().SetUpsert(true),
@@ -124,7 +127,7 @@ func Unset(db *database.Database, group string, key string) (
 	return
 }
 
-func setDefaults(obj interface{}) {
+func setDefaults(obj interface{}, pre bool) {
 	val := reflect.ValueOf(obj)
 	elm := val.Elem()
 
@@ -139,6 +142,12 @@ func setDefaults(obj interface{}) {
 
 		tag := typ.Tag.Get("default")
 		if tag == "" {
+			continue
+		}
+
+		if (pre && fld.Kind() != reflect.Bool) ||
+			(!pre && fld.Kind() == reflect.Bool) {
+
 			continue
 		}
 
@@ -228,12 +237,14 @@ func Load(name string) (data interface{}, err error) {
 	coll := db.Settings()
 	data = group.New()
 
+	setDefaults(data, true)
+
 	err = database.IgnoreNotFoundError(coll.FindOneId(name, data))
 	if err != nil {
 		return
 	}
 
-	setDefaults(data)
+	setDefaults(data, false)
 
 	return
 }
