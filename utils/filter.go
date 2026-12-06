@@ -3,6 +3,7 @@ package utils
 import (
 	"fmt"
 	"net"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -268,6 +269,45 @@ func FilterDomain(s string) string {
 	}
 
 	return s + port
+}
+
+func FilterDomainWildcard(s string) string {
+	if len(s) == 0 || s[0] != '*' {
+		return FilterDomain(s)
+	}
+
+	if s == "*" {
+		return s
+	}
+
+	s = s[1:]
+	sep := strings.HasPrefix(s, ".")
+
+	s = FilterDomain(s)
+	if s == "" {
+		return ""
+	}
+
+	if sep {
+		return "*." + s
+	}
+	return "*" + s
+}
+
+func FilterDomainWildcardPort(s string) string {
+	domain, portStr, _ := strings.Cut(s, ":")
+
+	domain = FilterDomainWildcard(domain)
+	if domain == "" || portStr == "" {
+		return domain
+	}
+
+	port, err := strconv.ParseUint(portStr, 10, 16)
+	if err != nil || port == 0 {
+		return ""
+	}
+
+	return domain + ":" + strconv.FormatUint(port, 10)
 }
 
 func FilterAddress(s string) string {
