@@ -1,7 +1,6 @@
 package alert
 
 import (
-	"slices"
 
 	"github.com/dropbox/godropbox/container/set"
 	"github.com/pritunl/mongo-go-driver/v2/bson"
@@ -36,10 +35,7 @@ func (a *Alert) Validate(db *database.Database) (
 
 	a.Name = utils.FilterName(a.Name)
 
-	if a.Roles == nil {
-		a.Roles = []string{}
-	}
-	slices.Sort(a.Roles)
+	a.Roles = utils.FilterRoles(a.Roles)
 
 	if a.Frequency == 0 {
 		a.Frequency = 300
