@@ -1,7 +1,6 @@
 package authority
 
 import (
-	"slices"
 
 	"github.com/dropbox/godropbox/container/set"
 	"github.com/dropbox/godropbox/errors"
@@ -28,10 +27,7 @@ func (f *Authority) Validate(db *database.Database) (
 
 	f.Name = utils.FilterName(f.Name)
 
-	if f.Roles == nil {
-		f.Roles = []string{}
-	}
-	slices.Sort(f.Roles)
+	f.Roles = utils.FilterRoles(f.Roles)
 
 	if f.Principals == nil {
 		f.Principals = []string{}
