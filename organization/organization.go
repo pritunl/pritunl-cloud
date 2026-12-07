@@ -1,7 +1,6 @@
 package organization
 
 import (
-	"slices"
 
 	"github.com/dropbox/godropbox/container/set"
 	"github.com/dropbox/godropbox/errors"
@@ -23,10 +22,7 @@ func (d *Organization) Validate(db *database.Database) (
 
 	d.Name = utils.FilterName(d.Name)
 
-	if d.Roles == nil {
-		d.Roles = []string{}
-	}
-	slices.Sort(d.Roles)
+	d.Roles = utils.FilterRoles(d.Roles)
 
 	return
 }
