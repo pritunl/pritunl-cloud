@@ -3,7 +3,6 @@ package firewall
 import (
 	"fmt"
 	"net"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -107,10 +106,7 @@ func (f *Firewall) Validate(db *database.Database) (
 
 	f.Name = utils.FilterName(f.Name)
 
-	if f.Roles == nil {
-		f.Roles = []string{}
-	}
-	slices.Sort(f.Roles)
+	f.Roles = utils.FilterRoles(f.Roles)
 
 	if f.Ingress == nil {
 		f.Ingress = []*Rule{}
