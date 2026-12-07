@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strconv"
 	"time"
 
@@ -389,10 +388,7 @@ func (i *Instance) Validate(db *database.Database) (
 		i.Processors = 1
 	}
 
-	if i.Roles == nil {
-		i.Roles = []string{}
-	}
-	slices.Sort(i.Roles)
+	i.Roles = utils.FilterRoles(i.Roles)
 
 	if i.PublicIps == nil {
 		i.PublicIps = []string{}
