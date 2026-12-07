@@ -11,7 +11,6 @@ import (
 	"path"
 	"path/filepath"
 	"runtime/debug"
-	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -674,10 +673,7 @@ func (n *Node) Validate(db *database.Database) (
 		n.CachePath = constants.DefaultCache
 	}
 
-	if n.Roles == nil {
-		n.Roles = []string{}
-	}
-	slices.Sort(n.Roles)
+	n.Roles = utils.FilterRoles(n.Roles)
 
 	if n.Firewall && len(n.Roles) == 0 {
 		errData = &errortypes.ErrorData{
@@ -851,6 +847,7 @@ func (n *Node) Validate(db *database.Database) (
 			return
 		}
 
+		share.Roles = utils.FilterRoles(share.Roles)
 		if len(share.Roles) == 0 {
 			errData = &errortypes.ErrorData{
 				Error:   "missing_share_path_roles",
