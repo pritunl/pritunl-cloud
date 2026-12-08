@@ -51,6 +51,7 @@ func (r *Telemetry[Data]) Refresh() (err error) {
 	}
 
 	var data Data
+	refreshed := false
 	func() {
 		defer utils.RecoverLog("telemetry: Panic in refresh")
 
@@ -58,10 +59,11 @@ func (r *Telemetry[Data]) Refresh() (err error) {
 		if err != nil {
 			return
 		}
+		refreshed = true
 	}()
 
 	if r.Queue > 0 {
-		if err == nil {
+		if refreshed {
 			if r.Validate != nil {
 				data = r.Validate(data)
 			}
