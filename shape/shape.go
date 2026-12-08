@@ -93,10 +93,7 @@ func (s *Shape) Validate(db *database.Database) (
 		s.Type = Instance
 	}
 
-	if s.Roles == nil {
-		s.Roles = []string{}
-	}
-	slices.Sort(s.Roles)
+	s.Roles = utils.FilterRoles(s.Roles)
 
 	if s.DiskPools == nil {
 		s.DiskPools = []bson.ObjectID{}
