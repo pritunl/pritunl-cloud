@@ -9,6 +9,7 @@ import (
 	"github.com/pritunl/pritunl-cloud/imds"
 	"github.com/pritunl/pritunl-cloud/imds/types"
 	"github.com/pritunl/pritunl-cloud/settings"
+	"github.com/pritunl/pritunl-cloud/utils"
 	"github.com/pritunl/pritunl-cloud/vm"
 	"github.com/sirupsen/logrus"
 )
@@ -58,6 +59,7 @@ func imdsSyncHandler(db *database.Database) (err error) {
 		waiter.Add(1)
 		go func(conf *types.Config) {
 			defer waiter.Done()
+			defer utils.RecoverLog("task: Panic in imds sync")
 
 			err := imds.Sync(db, conf.Instance.NetworkNamespace,
 				conf.Instance.Id, conf.Instance.Organization,
