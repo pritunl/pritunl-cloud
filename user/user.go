@@ -1,7 +1,6 @@
 package user
 
 import (
-	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -46,10 +45,7 @@ type User struct {
 func (u *User) Validate(db *database.Database) (
 	errData *errortypes.ErrorData, err error) {
 
-	if u.Roles == nil {
-		u.Roles = []string{}
-	}
-	slices.Sort(u.Roles)
+	u.Roles = utils.FilterRoles(u.Roles)
 
 	if u.Permissions == nil {
 		u.Permissions = []string{}
