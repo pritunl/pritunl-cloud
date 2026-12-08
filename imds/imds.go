@@ -213,19 +213,20 @@ func Sync(db *database.Database, namespace string,
 			}
 		}
 		if len(ste.Metrics) > 0 {
-			latest := ste.Metrics[len(ste.Metrics)-1]
-
-			staticData := latest.StaticData()
-			for key, val := range staticData {
-				data[key] = val
-			}
-
 			e := metric.InsertSamples(db, instId, ste.Metrics)
 			if e != nil {
 				logrus.WithFields(logrus.Fields{
 					"instance": instId.Hex(),
 					"error":    e,
 				}).Error("imds: Failed to insert metrics")
+			} else {
+				latest := ste.Metrics[len(ste.Metrics)-1]
+				if latest != nil {
+					staticData := latest.StaticData()
+					for key, val := range staticData {
+						data[key] = val
+					}
+				}
 			}
 		}
 
@@ -294,7 +295,7 @@ func Sync(db *database.Database, namespace string,
 		}
 
 		for _, entry := range ste.Output {
-			if entry.Level < 1 || entry.Level > 9 {
+			if entry == nil || entry.Level < 1 || entry.Level > 9 {
 				continue
 			}
 			if len(entry.Message) > 100000 {
@@ -329,7 +330,7 @@ func Sync(db *database.Database, namespace string,
 				}
 
 				for _, entry := range output {
-					if entry.Level < 1 || entry.Level > 9 {
+					if entry == nil || entry.Level < 1 || entry.Level > 9 {
 						continue
 					}
 					if len(entry.Message) > 100000 {
@@ -731,19 +732,20 @@ func Pull(db *database.Database, instId, orgId, deplyId bson.ObjectID,
 			instFields["dhcp_ip6"] = ste.DhcpIp6.String()
 		}
 		if len(ste.Metrics) > 0 {
-			latest := ste.Metrics[len(ste.Metrics)-1]
-
-			staticData := latest.StaticData()
-			for key, val := range staticData {
-				data[key] = val
-			}
-
 			e := metric.InsertSamples(db, instId, ste.Metrics)
 			if e != nil {
 				logrus.WithFields(logrus.Fields{
 					"instance": instId.Hex(),
 					"error":    e,
 				}).Error("imds: Failed to insert metrics")
+			} else {
+				latest := ste.Metrics[len(ste.Metrics)-1]
+				if latest != nil {
+					staticData := latest.StaticData()
+					for key, val := range staticData {
+						data[key] = val
+					}
+				}
 			}
 		}
 
@@ -795,7 +797,7 @@ func Pull(db *database.Database, instId, orgId, deplyId bson.ObjectID,
 		}
 
 		for _, entry := range ste.Output {
-			if entry.Level < 1 || entry.Level > 9 {
+			if entry == nil || entry.Level < 1 || entry.Level > 9 {
 				continue
 			}
 			if len(entry.Message) > 100000 {
@@ -830,7 +832,7 @@ func Pull(db *database.Database, instId, orgId, deplyId bson.ObjectID,
 				}
 
 				for _, entry := range output {
-					if entry.Level < 1 || entry.Level > 9 {
+					if entry == nil || entry.Level < 1 || entry.Level > 9 {
 						continue
 					}
 					if len(entry.Message) > 100000 {
