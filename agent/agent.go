@@ -16,8 +16,8 @@ import (
 	"github.com/pritunl/pritunl-cloud/engine"
 	"github.com/pritunl/pritunl-cloud/errortypes"
 	"github.com/pritunl/pritunl-cloud/imds/types"
+	"github.com/pritunl/pritunl-cloud/psutil"
 	"github.com/pritunl/pritunl-cloud/telemetry"
-	pritunl_utils "github.com/pritunl/pritunl-cloud/utils"
 	"github.com/pritunl/tools/logger"
 )
 
@@ -421,7 +421,7 @@ func main() {
 
 		break
 	case "status":
-		mem, err := pritunl_utils.GetMemInfo()
+		mem, err := psutil.GetMemInfo()
 		if err != nil {
 			logger.WithFields(logger.Fields{
 				"error": err,
@@ -452,7 +452,7 @@ func main() {
 		fmt.Printf("  HugePages Used Percent: %.2f%%\n", mem.HugePagesUsedPercent)
 		fmt.Printf("  HugePage Size:          %d KB\n", mem.HugePageSize)
 
-		load, err := pritunl_utils.LoadAverage()
+		load, err := psutil.LoadAverage()
 		if err != nil {
 			logger.WithFields(logger.Fields{
 				"error": err,
