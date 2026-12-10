@@ -6,13 +6,14 @@ import (
 	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-cloud/errortypes"
 	"github.com/pritunl/pritunl-cloud/node"
+	"github.com/pritunl/pritunl-cloud/psutil"
 	"github.com/pritunl/pritunl-cloud/settings"
 	"github.com/pritunl/pritunl-cloud/utils"
 	"github.com/sirupsen/logrus"
 )
 
 func HugepageSize() (count int, size uint64, err error) {
-	virt, err := utils.GetMemInfo()
+	virt, err := psutil.GetMemInfo()
 	if err != nil {
 		err = &errortypes.ReadError{
 			errors.Wrap(err, "hugepages: Failed to read virtual memory"),
