@@ -57,10 +57,16 @@ func (d *Disk) Format(id bson.ObjectID) time.Time {
 	d.Resource = id
 	d.Timestamp = d.Timestamp.UTC().Truncate(1 * time.Minute)
 	d.Id = GenerateId(id, d.Timestamp)
+	mounts := []*Mount{}
 	for _, mount := range d.Mounts {
+		if mount == nil {
+			continue
+		}
 		mount.Mount = utils.FilterPath(mount.Mount)
 		mount.Format = utils.FilterStr(mount.Format, 18)
+		mounts = append(mounts, mount)
 	}
+	d.Mounts = mounts
 	return d.Timestamp
 }
 
