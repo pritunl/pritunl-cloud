@@ -61,9 +61,15 @@ func (d *DiskIo) Format(id bson.ObjectID) time.Time {
 	d.Resource = id
 	d.Timestamp = d.Timestamp.UTC().Truncate(1 * time.Minute)
 	d.Id = GenerateId(id, d.Timestamp)
+	disks := []*DiskIoDisk{}
 	for _, dsk := range d.Disks {
+		if dsk == nil {
+			continue
+		}
 		dsk.Node = utils.FilterStr(dsk.Node, 32)
+		disks = append(disks, dsk)
 	}
+	d.Disks = disks
 	return d.Timestamp
 }
 
