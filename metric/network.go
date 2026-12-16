@@ -67,9 +67,15 @@ func (d *Network) Format(id bson.ObjectID) time.Time {
 	d.Resource = id
 	d.Timestamp = d.Timestamp.UTC().Truncate(1 * time.Minute)
 	d.Id = GenerateId(id, d.Timestamp)
+	ifaces := []*Interface{}
 	for _, iface := range d.Interfaces {
+		if iface == nil {
+			continue
+		}
 		iface.Name = utils.FilterStr(iface.Name, 32)
+		ifaces = append(ifaces, iface)
 	}
+	d.Interfaces = ifaces
 	return d.Timestamp
 }
 
