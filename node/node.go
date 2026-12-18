@@ -35,6 +35,7 @@ import (
 	"github.com/pritunl/pritunl-cloud/manifest"
 	"github.com/pritunl/pritunl-cloud/metric"
 	"github.com/pritunl/pritunl-cloud/pci"
+	"github.com/pritunl/pritunl-cloud/psutil"
 	"github.com/pritunl/pritunl-cloud/render"
 	"github.com/pritunl/pritunl-cloud/telemetry"
 	"github.com/pritunl/pritunl-cloud/usb"
@@ -1487,7 +1488,7 @@ func (n *Node) sync() (nde *Node) {
 		Timestamp: time.Now(),
 	}
 
-	mem, err := utils.GetMemInfo()
+	mem, err := psutil.GetMemInfo()
 	if err != nil {
 		n.MemoryUnits = 0
 
@@ -1499,7 +1500,7 @@ func (n *Node) sync() (nde *Node) {
 			float64(mem.Total)/float64(1048576), 2)
 	}
 
-	load, err := utils.LoadAverage()
+	load, err := psutil.LoadAverage()
 	if err != nil {
 		n.CpuUnits = 0
 
