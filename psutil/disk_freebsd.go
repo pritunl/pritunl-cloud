@@ -83,9 +83,10 @@ func disksList() (disks []*metric.Mount, err error) {
 		seenMount[mount] = true
 
 		disks = append(disks, &metric.Mount{
-			Mount: mount,
-			Used:  usedPercent,
-			Size:  size,
+			Mount:  mount,
+			Used:   usedPercent,
+			Size:   size,
+			Format: fsType,
 		})
 	}
 
