@@ -24,6 +24,10 @@ const (
 
 	tcpClose  = 7
 	tcpListen = 10
+
+	localPortRangePath = "/proc/sys/net/ipv4/ip_local_port_range"
+	localPortLow       = 32768
+	localPortHigh      = 60999
 )
 
 type sockDiagQuery struct {
@@ -88,6 +92,36 @@ func listenerList() (listeners []*Listener, err error) {
 	}
 
 	listeners = resolveListeners(sockets)
+	return
+}
+
+func localPortRange() (low, high uint16) {
+	low = localPortLow
+	high = localPortHigh
+
+	data, err := os.ReadFile(localPortRangePath)
+	if err != nil {
+		return
+	}
+
+	fields := strings.Fields(string(data))
+	if len(fields) != 2 {
+		return
+	}
+
+	lowNum, err := strconv.ParseUint(fields[0], 10, 16)
+	if err != nil {
+		return
+	}
+
+	highNum, err := strconv.ParseUint(fields[1], 10, 16)
+	if err != nil || lowNum > highNum {
+		return
+	}
+
+	low = uint16(lowNum)
+	high = uint16(highNum)
+
 	return
 }
 
