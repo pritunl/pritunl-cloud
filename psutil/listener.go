@@ -9,9 +9,20 @@ type Listener struct {
 }
 
 func GetListeners() (listeners []*Listener, err error) {
-	listeners, err = listenerList()
+	items, err := listenerList()
 	if err != nil {
 		return
+	}
+
+	low, high := localPortRange()
+
+	listeners = []*Listener{}
+	for _, item := range items {
+		if item.Protocol == "udp" && item.Port >= low && item.Port <= high {
+			continue
+		}
+
+		listeners = append(listeners, item)
 	}
 
 	return
