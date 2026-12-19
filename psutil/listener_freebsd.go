@@ -6,7 +6,41 @@ import (
 	"time"
 
 	"github.com/pritunl/tools/commander"
+	"golang.org/x/sys/unix"
 )
+
+const (
+	localPortLow  = 49152
+	localPortHigh = 65535
+)
+
+func localPortRange() (low, high uint16) {
+	low = localPortLow
+	high = localPortHigh
+
+	first, err := unix.SysctlUint32("net.inet.ip.portrange.first")
+	if err != nil {
+		return
+	}
+
+	last, err := unix.SysctlUint32("net.inet.ip.portrange.last")
+	if err != nil {
+		return
+	}
+
+	if first > last {
+		first, last = last, first
+	}
+
+	if last > 65535 {
+		return
+	}
+
+	low = uint16(first)
+	high = uint16(last)
+
+	return
+}
 
 func listenerList() (listeners []*Listener, err error) {
 	resp, err := commander.Exec(&commander.Opt{
