@@ -56,7 +56,7 @@ func MetricsRefresh() (sample *metric.Sample, err error) {
 			sys.Kernel = kernel
 		}
 
-		mem, e := utils.GetMemInfo()
+		mem, e := psutil.GetMemInfo()
 		if e == nil {
 			sys.MemUsage = utils.ToFixed(mem.UsedPercent, 2)
 			sys.MemTotal = int(mem.Total / 1024)
@@ -67,7 +67,7 @@ func MetricsRefresh() (sample *metric.Sample, err error) {
 		}
 		sample.System = sys
 
-		load, e := utils.LoadAverage()
+		load, e := psutil.LoadAverage()
 		if e == nil {
 			sample.Load = &metric.Load{
 				Timestamp: timestamp,
