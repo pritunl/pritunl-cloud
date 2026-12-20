@@ -301,6 +301,28 @@ func balancersGet(c *gin.Context) {
 		}
 	}
 
+	switch c.Query("state") {
+	case "true":
+		query["state"] = true
+	case "false":
+		query["state"] = &bson.M{
+			"$ne": true,
+		}
+	}
+
+	domainName := strings.TrimSpace(c.Query("domain"))
+	if domainName != "" {
+		query["domains.domain"] = &bson.M{
+			"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(domainName)),
+			"$options": "i",
+		}
+	}
+
+	certificateId, ok := utils.ParseObjectId(c.Query("certificate"))
+	if ok {
+		query["certificates"] = certificateId
+	}
+
 	balncs, count, err := balancer.GetAllPaged(db, &query, page, pageCount)
 	if err != nil {
 		utils.AbortWithError(c, 500, err)
