@@ -315,6 +315,29 @@ func domainsGet(c *gin.Context) {
 			query["organization"] = organization
 		}
 
+		comment := strings.TrimSpace(c.Query("comment"))
+		if comment != "" {
+			query["comment"] = &bson.M{
+				"$regex": fmt.Sprintf(".*%s.*",
+					regexp.QuoteMeta(comment)),
+				"$options": "i",
+			}
+		}
+
+		domainType := strings.TrimSpace(c.Query("type"))
+		if domainType != "" {
+			query["type"] = domainType
+		}
+
+		rootDomain := strings.TrimSpace(c.Query("root_domain"))
+		if rootDomain != "" {
+			query["root_domain"] = &bson.M{
+				"$regex": fmt.Sprintf(".*%s.*",
+					regexp.QuoteMeta(rootDomain)),
+				"$options": "i",
+			}
+		}
+
 		domains, count, err := aggregate.GetDomainPaged(
 			db, &query, page, pageCount)
 		if err != nil {
