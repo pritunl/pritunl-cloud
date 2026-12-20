@@ -303,6 +303,23 @@ func blocksGet(c *gin.Context) {
 		}
 	}
 
+	blockType := strings.TrimSpace(c.Query("type"))
+	if blockType != "" {
+		query["type"] = blockType
+	}
+
+	subnet := strings.TrimSpace(c.Query("subnet"))
+	if subnet != "" {
+		subnetQuery := &bson.M{
+			"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(subnet)),
+			"$options": "i",
+		}
+		query["$or"] = []*bson.M{
+			&bson.M{"subnets": subnetQuery},
+			&bson.M{"subnets6": subnetQuery},
+		}
+	}
+
 	blcks, count, err := aggregate.GetBlockPaged(db, &query, page, pageCount)
 	if err != nil {
 		utils.AbortWithError(c, 500, err)
