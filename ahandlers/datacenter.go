@@ -313,7 +313,19 @@ func datacentersGet(c *gin.Context) {
 
 	organization, ok := utils.ParseObjectId(c.Query("organization"))
 	if ok {
-		query["organization"] = organization
+		query["$or"] = []*bson.M{
+			&bson.M{
+				"match_organizations": false,
+			},
+			&bson.M{
+				"organizations": organization,
+			},
+		}
+	}
+
+	networkMode := strings.TrimSpace(c.Query("network_mode"))
+	if networkMode != "" {
+		query["network_mode"] = networkMode
 	}
 
 	comment := strings.TrimSpace(c.Query("comment"))
