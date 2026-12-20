@@ -14,6 +14,7 @@ import (
 	"github.com/pritunl/pritunl-cloud/data"
 	"github.com/pritunl/pritunl-cloud/database"
 	"github.com/pritunl/pritunl-cloud/demo"
+	"github.com/pritunl/pritunl-cloud/deployment"
 	"github.com/pritunl/pritunl-cloud/drive"
 	"github.com/pritunl/pritunl-cloud/errortypes"
 	"github.com/pritunl/pritunl-cloud/event"
@@ -77,6 +78,21 @@ type instanceMultiData struct {
 	Ids    []bson.ObjectID `json:"ids"`
 	Action string          `json:"action"`
 }
+
+var (
+	usbDeviceRe         = regexp.MustCompile("^[0-9a-fA-F]{1,4}:[0-9a-fA-F]{0,4}$")
+	usbPortRe           = regexp.MustCompile("^[0-9]{1,3}-[0-9]{0,3}$")
+	instanceFilterBools = []string{
+		"uefi",
+		"secure_boot",
+		"tpm",
+		"vnc",
+		"spice",
+		"gui",
+		"dhcp_server",
+		"delete_protection",
+	}
+)
 
 type instancesData struct {
 	Instances []*instance.Instance `json:"instances"`
@@ -674,6 +690,7 @@ func instancesGet(c *gin.Context) {
 		pageCount, _ := strconv.ParseInt(c.Query("page_count"), 10, 0)
 
 		query := bson.M{}
+		andQuery := []*bson.M{}
 
 		instId, ok := utils.ParseObjectId(c.Query("id"))
 		if ok {
@@ -736,23 +753,21 @@ func instancesGet(c *gin.Context) {
 					regexp.QuoteMeta(address)),
 				"$options": "i",
 			}
-			query["$and"] = []*bson.M{
-				&bson.M{
-					"$or": []*bson.M{
-						&bson.M{"public_ips": addressQuery},
-						&bson.M{"public_ips6": addressQuery},
-						&bson.M{"private_ips": addressQuery},
-						&bson.M{"private_ips6": addressQuery},
-						&bson.M{"gateway_ips": addressQuery},
-						&bson.M{"gateway_ips6": addressQuery},
-						&bson.M{"cloud_private_ips": addressQuery},
-						&bson.M{"cloud_public_ips": addressQuery},
-						&bson.M{"cloud_public_ips6": addressQuery},
-						&bson.M{"host_ips": addressQuery},
-						&bson.M{"node_port_ips": addressQuery},
-					},
+			andQuery = append(andQuery, &bson.M{
+				"$or": []*bson.M{
+					&bson.M{"public_ips": addressQuery},
+					&bson.M{"public_ips6": addressQuery},
+					&bson.M{"private_ips": addressQuery},
+					&bson.M{"private_ips6": addressQuery},
+					&bson.M{"gateway_ips": addressQuery},
+					&bson.M{"gateway_ips6": addressQuery},
+					&bson.M{"cloud_private_ips": addressQuery},
+					&bson.M{"cloud_public_ips": addressQuery},
+					&bson.M{"cloud_public_ips6": addressQuery},
+					&bson.M{"host_ips": addressQuery},
+					&bson.M{"node_port_ips": addressQuery},
 				},
-			}
+			})
 		}
 
 		nodeId, ok := utils.ParseObjectId(c.Query("node"))
@@ -786,6 +801,150 @@ func instancesGet(c *gin.Context) {
 				"$regex":   fmt.Sprintf(".*%s.*", comment),
 				"$options": "i",
 			}
+		}
+
+		state := strings.TrimSpace(c.Query("state"))
+		if state != "" {
+			query["state"] = state
+		}
+
+		datacenterId, ok := utils.ParseObjectId(c.Query("datacenter"))
+		if ok {
+			query["datacenter"] = datacenterId
+		}
+
+		shapeId, ok := utils.ParseObjectId(c.Query("shape"))
+		if ok {
+			query["shape"] = shapeId
+		}
+
+		imageId, ok := utils.ParseObjectId(c.Query("image"))
+		if ok {
+			query["image"] = imageId
+		}
+
+		podId, podOk := utils.ParseObjectId(c.Query("pod"))
+		unitId, unitOk := utils.ParseObjectId(c.Query("unit"))
+		if podOk || unitOk {
+			deplyQuery := bson.M{}
+			if podOk {
+				deplyQuery["pod"] = podId
+			}
+			if unitOk {
+				deplyQuery["unit"] = unitId
+			}
+
+			deplyIds, err := deployment.GetAllIds(db, &deplyQuery)
+			if err != nil {
+				utils.AbortWithError(c, 500, err)
+				return
+			}
+
+			query["deployment"] = &bson.M{
+				"$in": deplyIds,
+			}
+		}
+
+		usbDevice := strings.TrimSpace(c.Query("usb_device"))
+		if usbDeviceRe.MatchString(usbDevice) {
+			vendor, product, _ := strings.Cut(usbDevice, ":")
+			andQuery = append(andQuery, &bson.M{
+				"usb_devices": &bson.M{
+					"$elemMatch": &bson.M{
+						"vendor": &bson.M{
+							"$regex":   fmt.Sprintf("^%s", vendor),
+							"$options": "i",
+						},
+						"product": &bson.M{
+							"$regex":   fmt.Sprintf("^%s", product),
+							"$options": "i",
+						},
+					},
+				},
+			})
+		} else if usbPortRe.MatchString(usbDevice) {
+			bus, address, _ := strings.Cut(usbDevice, "-")
+			andQuery = append(andQuery, &bson.M{
+				"usb_devices": &bson.M{
+					"$elemMatch": &bson.M{
+						"bus": &bson.M{
+							"$regex": fmt.Sprintf("^0*%s$", bus),
+						},
+						"address": &bson.M{
+							"$regex": fmt.Sprintf("^0*%s", address),
+						},
+					},
+				},
+			})
+		} else if usbDevice != "" {
+			usbQuery := &bson.M{
+				"$regex": fmt.Sprintf(".*%s.*",
+					regexp.QuoteMeta(usbDevice)),
+				"$options": "i",
+			}
+			andQuery = append(andQuery, &bson.M{
+				"$or": []*bson.M{
+					&bson.M{"usb_devices.name": usbQuery},
+					&bson.M{"usb_devices.vendor": usbQuery},
+					&bson.M{"usb_devices.product": usbQuery},
+					&bson.M{"usb_devices.bus": usbQuery},
+					&bson.M{"usb_devices.address": usbQuery},
+				},
+			})
+		}
+
+		pciDevice := strings.TrimSpace(c.Query("pci_device"))
+		if pciDevice != "" {
+			pciQuery := &bson.M{
+				"$regex": fmt.Sprintf(".*%s.*",
+					regexp.QuoteMeta(pciDevice)),
+				"$options": "i",
+			}
+			andQuery = append(andQuery, &bson.M{
+				"$or": []*bson.M{
+					&bson.M{"pci_devices.slot": pciQuery},
+					&bson.M{"pci_devices.name": pciQuery},
+					&bson.M{"pci_devices.class": pciQuery},
+					&bson.M{"pci_devices.driver": pciQuery},
+				},
+			})
+		}
+
+		isoName := strings.TrimSpace(c.Query("iso"))
+		if isoName != "" {
+			query["isos.name"] = &bson.M{
+				"$regex": fmt.Sprintf(".*%s.*",
+					regexp.QuoteMeta(isoName)),
+				"$options": "i",
+			}
+		}
+
+		switch c.Query("advisory") {
+		case "true":
+			query["advisory_count"] = &bson.M{
+				"$gt": 0,
+			}
+		case "false":
+			query["advisory_count"] = &bson.M{
+				"$not": &bson.M{
+					"$gt": 0,
+				},
+			}
+		}
+
+		for _, key := range instanceFilterBools {
+			switch c.Query(key) {
+			case "true":
+				query[key] = true
+			case "false":
+				query[key] = &bson.M{
+					"$ne": true,
+				}
+			}
+		}
+
+		if len(andQuery) > 0 {
+			query["$and"] = andQuery
 		}
 
 		instances, count, err := aggregate.GetInstancesPaged(
