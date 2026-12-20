@@ -318,6 +318,11 @@ func authoritiesGet(c *gin.Context) {
 		}
 	}
 
+	authrType := strings.TrimSpace(c.Query("type"))
+	if authrType != "" {
+		query["type"] = authrType
+	}
+
 	authorities, count, err := authority.GetAllPaged(
 		db, &query, page, pageCount)
 	if err != nil {
