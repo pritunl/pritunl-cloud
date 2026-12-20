@@ -916,6 +916,16 @@ func nodesGet(c *gin.Context) {
 			break
 		}
 
+		balancerType := c.Query(node.Balancer)
+		switch balancerType {
+		case "true":
+			types = append(types, node.Balancer)
+			break
+		case "false":
+			notTypes = append(notTypes, node.Balancer)
+			break
+		}
+
 		typesQuery := bson.M{}
 		if len(types) > 0 {
 			typesQuery["$all"] = types
@@ -925,6 +935,20 @@ func nodesGet(c *gin.Context) {
 		}
 		if len(types) > 0 || len(notTypes) > 0 {
 			query["types"] = &typesQuery
+		}
+
+		datacenterId, ok := utils.ParseObjectId(c.Query("datacenter"))
+		if ok {
+			query["datacenter"] = datacenterId
+		}
+
+		comment := strings.TrimSpace(c.Query("comment"))
+		if comment != "" {
+			query["comment"] = &bson.M{
+				"$regex": fmt.Sprintf(".*%s.*",
+					regexp.QuoteMeta(comment)),
+				"$options": "i",
+			}
 		}
 
 		nodes, count, err := aggregate.GetNodesPaged(
