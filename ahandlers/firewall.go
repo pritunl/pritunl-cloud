@@ -313,6 +313,32 @@ func firewallsGet(c *gin.Context) {
 		}
 	}
 
+	ruleQuery := bson.M{}
+
+	protocol := strings.TrimSpace(c.Query("protocol"))
+	if protocol != "" {
+		ruleQuery["protocol"] = protocol
+	}
+
+	port := strings.TrimSpace(c.Query("port"))
+	if port != "" {
+		ruleQuery["port"] = port
+	}
+
+	sourceIp := strings.TrimSpace(c.Query("source_ip"))
+	if sourceIp != "" {
+		ruleQuery["source_ips"] = &bson.M{
+			"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(sourceIp)),
+			"$options": "i",
+		}
+	}
+
+	if len(ruleQuery) > 0 {
+		query["ingress"] = &bson.M{
+			"$elemMatch": &ruleQuery,
+		}
+	}
+
 	firewalls, count, err := firewall.GetAllPaged(db, &query, page, pageCount)
 	if err != nil {
 		utils.AbortWithError(c, 500, err)
