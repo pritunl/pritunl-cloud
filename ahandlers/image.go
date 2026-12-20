@@ -266,6 +266,39 @@ func imagesGet(c *gin.Context) {
 			query["organization"] = organization
 		}
 
+		comment := strings.TrimSpace(c.Query("comment"))
+		if comment != "" {
+			query["comment"] = &bson.M{
+				"$regex": fmt.Sprintf(".*%s.*",
+					regexp.QuoteMeta(comment)),
+				"$options": "i",
+			}
+		}
+
+		firmware := strings.TrimSpace(c.Query("firmware"))
+		if firmware != "" {
+			query["firmware"] = firmware
+		}
+
+		systemKind := strings.TrimSpace(c.Query("system_kind"))
+		if systemKind != "" {
+			query["system_kind"] = systemKind
+		}
+
+		storageId, ok := utils.ParseObjectId(c.Query("storage"))
+		if ok {
+			query["storage"] = storageId
+		}
+
+		switch c.Query("signed") {
+		case "true":
+			query["signed"] = true
+		case "false":
+			query["signed"] = &bson.M{
+				"$ne": true,
+			}
+		}
+
 		images, count, err := image.GetAllPaged(db, &query, page, pageCount)
 		if err != nil {
 			utils.AbortWithError(c, 500, err)
