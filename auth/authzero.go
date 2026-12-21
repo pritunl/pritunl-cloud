@@ -20,7 +20,7 @@ const (
 	AuthZero = "authzero"
 )
 
-func AuthZeroRequest(db *database.Database, location, query string,
+func AuthZeroRequest(db *database.Database, location, query, source string,
 	provider *settings.Provider) (redirect string, err error) {
 
 	coll := db.Tokens()
@@ -101,6 +101,7 @@ func AuthZeroRequest(db *database.Database, location, query string,
 		Secret:    secret,
 		Timestamp: time.Now(),
 		Provider:  provider.Id,
+		Source:    source,
 		Query:     query,
 	}
 
