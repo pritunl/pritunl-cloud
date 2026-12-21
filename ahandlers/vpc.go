@@ -411,6 +411,27 @@ func vpcsGet(c *gin.Context) {
 			query["datacenter"] = dc
 		}
 
+		comment := strings.TrimSpace(c.Query("comment"))
+		if comment != "" {
+			query["comment"] = &bson.M{
+				"$regex": fmt.Sprintf(".*%s.*",
+					regexp.QuoteMeta(comment)),
+				"$options": "i",
+			}
+		}
+
+		subnet := strings.TrimSpace(c.Query("subnet"))
+		if subnet != "" {
+			subnetQuery := &bson.M{
+				"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(subnet)),
+				"$options": "i",
+			}
+			query["$or"] = []*bson.M{
+				&bson.M{"subnets.name": subnetQuery},
+				&bson.M{"subnets.network": subnetQuery},
+			}
+		}
+
 		vpcs, count, err := vpc.GetAllPaged(db, &query, page, pageCount)
 		if err != nil {
 			utils.AbortWithError(c, 500, err)
