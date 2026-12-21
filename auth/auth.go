@@ -24,7 +24,12 @@ type Token struct {
 	Secret    string        `bson:"secret"`
 	Timestamp time.Time     `bson:"timestamp"`
 	Provider  bson.ObjectID `bson:"provider,omitempty"`
+	Source    string        `bson:"source"`
 	Query     string        `bson:"query"`
+}
+
+func (t *Token) MatchSource(source string) bool {
+	return t.Source != "" && t.Source == source
 }
 
 func (t *Token) Remove(db *database.Database) (err error) {
