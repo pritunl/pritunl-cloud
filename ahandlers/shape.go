@@ -338,6 +338,25 @@ func shapesGet(c *gin.Context) {
 		}
 	}
 
+	shapeType := strings.TrimSpace(c.Query("type"))
+	if shapeType != "" {
+		query["type"] = shapeType
+	}
+
+	diskType := strings.TrimSpace(c.Query("disk_type"))
+	if diskType != "" {
+		query["disk_type"] = diskType
+	}
+
+	switch c.Query("flexible") {
+	case "true":
+		query["flexible"] = true
+	case "false":
+		query["flexible"] = &bson.M{
+			"$ne": true,
+		}
+	}
+
 	shapes, count, err := aggregate.GetShapePaged(db, &query, page, pageCount)
 	if err != nil {
 		utils.AbortWithError(c, 500, err)
