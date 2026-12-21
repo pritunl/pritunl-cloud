@@ -302,6 +302,46 @@ func policiesGet(c *gin.Context) {
 		}
 	}
 
+	role := strings.TrimSpace(c.Query("role"))
+	if role != "" {
+		if strings.HasPrefix(role, "~") {
+			role := role[1:]
+			if strings.HasPrefix(role, "!") {
+				query["roles"] = &bson.M{
+					"$not": &bson.M{
+						"$regex": fmt.Sprintf(".*%s.*",
+							regexp.QuoteMeta(role[1:])),
+						"$options": "i",
+					},
+				}
+			} else {
+				query["roles"] = &bson.M{
+					"$regex": fmt.Sprintf(".*%s.*",
+						regexp.QuoteMeta(role)),
+					"$options": "i",
+				}
+			}
+		} else {
+			if strings.HasPrefix(role, "!") {
+				role = strings.TrimLeft(role, "!")
+				query["roles"] = &bson.M{
+					"$ne": role,
+				}
+			} else {
+				query["roles"] = role
+			}
+		}
+	}
+
+	switch c.Query("disabled") {
+	case "true":
+		query["disabled"] = true
+	case "false":
+		query["disabled"] = &bson.M{
+			"$ne": true,
+		}
+	}
+
 	polcies, count, err := policy.GetAllPaged(db, &query, page, pageCount)
 	if err != nil {
 		utils.AbortWithError(c, 500, err)
