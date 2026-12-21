@@ -305,6 +305,24 @@ func poolsGet(c *gin.Context) {
 		}
 	}
 
+	vgName := strings.TrimSpace(c.Query("vg_name"))
+	if vgName != "" {
+		query["vg_name"] = &bson.M{
+			"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(vgName)),
+			"$options": "i",
+		}
+	}
+
+	datacenterId, ok := utils.ParseObjectId(c.Query("datacenter"))
+	if ok {
+		query["datacenter"] = datacenterId
+	}
+
+	zoneId, ok := utils.ParseObjectId(c.Query("zone"))
+	if ok {
+		query["zone"] = zoneId
+	}
+
 	pools, count, err := pool.GetAllPaged(db, &query, page, pageCount)
 	if err != nil {
 		utils.AbortWithError(c, 500, err)
