@@ -316,6 +316,27 @@ func storagesGet(c *gin.Context) {
 		}
 	}
 
+	storageType := strings.TrimSpace(c.Query("type"))
+	if storageType != "" {
+		query["type"] = storageType
+	}
+
+	endpoint := strings.TrimSpace(c.Query("endpoint"))
+	if endpoint != "" {
+		query["endpoint"] = &bson.M{
+			"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(endpoint)),
+			"$options": "i",
+		}
+	}
+
+	bucket := strings.TrimSpace(c.Query("bucket"))
+	if bucket != "" {
+		query["bucket"] = &bson.M{
+			"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(bucket)),
+			"$options": "i",
+		}
+	}
+
 	stores, count, err := storage.GetAllPaged(db, &query, page, pageCount)
 	if err != nil {
 		utils.AbortWithError(c, 500, err)
