@@ -319,6 +319,11 @@ func secretsGet(c *gin.Context) {
 		}
 	}
 
+	secretType := strings.TrimSpace(c.Query("type"))
+	if secretType != "" {
+		query["type"] = secretType
+	}
+
 	secrs, count, err := secret.GetAllPaged(db, &query, page, pageCount)
 	if err != nil {
 		utils.AbortWithError(c, 500, err)
