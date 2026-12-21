@@ -38,7 +38,7 @@ func azureGetUrls(provider *settings.Provider) (loginUrl, graphUrl string) {
 	return
 }
 
-func AzureRequest(db *database.Database, location, query string,
+func AzureRequest(db *database.Database, location, query, source string,
 	provider *settings.Provider) (redirect string, err error) {
 
 	coll := db.Tokens()
@@ -121,6 +121,7 @@ func AzureRequest(db *database.Database, location, query string,
 		Secret:    secret,
 		Timestamp: time.Now(),
 		Provider:  provider.Id,
+		Source:    source,
 		Query:     query,
 	}
 
