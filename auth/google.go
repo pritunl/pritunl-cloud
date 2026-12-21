@@ -22,7 +22,7 @@ const (
 	Google = "google"
 )
 
-func GoogleRequest(db *database.Database, location, query string) (
+func GoogleRequest(db *database.Database, location, query, source string) (
 	redirect string, err error) {
 
 	coll := db.Tokens()
@@ -96,6 +96,7 @@ func GoogleRequest(db *database.Database, location, query string) (
 		Type:      Google,
 		Secret:    secret,
 		Timestamp: time.Now(),
+		Source:    source,
 		Query:     query,
 	}
 
