@@ -503,6 +503,42 @@ func podsGet(c *gin.Context) {
 		}
 	}
 
+	unitName := strings.TrimSpace(c.Query("unit"))
+	if unitName != "" {
+		units, err := unit.GetAll(db, &bson.M{
+			"name": &bson.M{
+				"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(unitName)),
+				"$options": "i",
+			},
+		})
+		if err != nil {
+			utils.AbortWithError(c, 500, err)
+			return
+		}
+
+		podIds := []bson.ObjectID{}
+		for _, unt := range units {
+			podIds = append(podIds, unt.Pod)
+		}
+
+		query["$and"] = []*bson.M{
+			&bson.M{
+				"_id": &bson.M{
+					"$in": podIds,
+				},
+			},
+		}
+	}
+
+	switch c.Query("delete_protection") {
+	case "true":
+		query["delete_protection"] = true
+	case "false":
+		query["delete_protection"] = &bson.M{
+			"$ne": true,
+		}
+	}
+
 	pods, count, err := aggregate.GetPodsPaged(db, usr.Id,
 		&query, page, pageCount)
 	if err != nil {
