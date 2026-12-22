@@ -19,7 +19,7 @@ const (
 	Okta     = "okta"
 )
 
-func SamlRequest(db *database.Database, location, query string,
+func SamlRequest(db *database.Database, location, query, source string,
 	provider *settings.Provider) (body []byte, err error) {
 
 	if provider.Type != OneLogin && provider.Type != Okta &&
@@ -108,6 +108,7 @@ func SamlRequest(db *database.Database, location, query string,
 		Secret:    secret,
 		Timestamp: time.Now(),
 		Provider:  provider.Id,
+		Source:    source,
 		Query:     query,
 	}
 
