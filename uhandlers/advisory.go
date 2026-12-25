@@ -142,6 +142,25 @@ func advisoriesGet(c *gin.Context) {
 		query["dismissed"] = false
 	}
 
+	pkg := strings.TrimSpace(c.Query("package"))
+	if pkg != "" {
+		query["packages"] = &bson.M{
+			"$regex":   regexp.QuoteMeta(pkg),
+			"$options": "i",
+		}
+	}
+
+	switch c.Query("resource") {
+	case advisory.Instance:
+		query["instance_count"] = &bson.M{
+			"$gt": 0,
+		}
+	case advisory.Node:
+		query["node_count"] = &bson.M{
+			"$gt": 0,
+		}
+	}
+
 	advisories, count, err := advisory.GetAllPaged(
 		db, &query, page, pageCount)
 	if err != nil {
