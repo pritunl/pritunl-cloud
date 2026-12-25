@@ -261,13 +261,9 @@ func alertsGet(c *gin.Context) {
 
 	name := strings.TrimSpace(c.Query("name"))
 	if name != "" {
-		query["$or"] = []*bson.M{
-			&bson.M{
-				"name": &bson.M{
-					"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(name)),
-					"$options": "i",
-				},
-			},
+		query["name"] = &bson.M{
+			"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(name)),
+			"$options": "i",
 		}
 	}
 
@@ -312,6 +308,11 @@ func alertsGet(c *gin.Context) {
 			"$regex":   fmt.Sprintf(".*%s.*", comment),
 			"$options": "i",
 		}
+	}
+
+	level, _ := strconv.Atoi(strings.TrimSpace(c.Query("level")))
+	if level != 0 {
+		query["level"] = level
 	}
 
 	alerts, count, err := alert.GetAllPaged(
