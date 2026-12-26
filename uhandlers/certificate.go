@@ -353,6 +353,23 @@ func certificatesGet(c *gin.Context) {
 		}
 	}
 
+	certType := strings.TrimSpace(c.Query("type"))
+	if certType != "" {
+		query["type"] = certType
+	}
+
+	domainName := strings.TrimSpace(c.Query("domain"))
+	if domainName != "" {
+		domainQuery := &bson.M{
+			"$regex":   fmt.Sprintf(".*%s.*", regexp.QuoteMeta(domainName)),
+			"$options": "i",
+		}
+		query["$or"] = []*bson.M{
+			&bson.M{"info.dns_names": domainQuery},
+			&bson.M{"acme_domains": domainQuery},
+		}
+	}
+
 	certs, count, err := certificate.GetAllPaged(db, &query, page, pageCount)
 	if err != nil {
 		utils.AbortWithError(c, 500, err)
