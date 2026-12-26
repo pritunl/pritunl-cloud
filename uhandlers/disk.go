@@ -549,6 +549,47 @@ func disksGet(c *gin.Context) {
 		}
 	}
 
+	diskState := strings.TrimSpace(c.Query("state"))
+	if diskState != "" {
+		query["state"] = diskState
+	}
+
+	diskType := strings.TrimSpace(c.Query("type"))
+	if diskType != "" {
+		query["type"] = diskType
+	}
+
+	datacenterId, ok := utils.ParseObjectId(c.Query("datacenter"))
+	if ok {
+		query["datacenter"] = datacenterId
+	}
+
+	zoneId, ok := utils.ParseObjectId(c.Query("zone"))
+	if ok {
+		query["zone"] = zoneId
+	}
+
+	poolId, ok := utils.ParseObjectId(c.Query("pool"))
+	if ok {
+		query["pool"] = poolId
+	}
+
+	shapeId, ok := utils.ParseObjectId(c.Query("shape"))
+	if ok {
+		query["shape"] = shapeId
+	}
+
+	for _, key := range []string{"backup", "delete_protection"} {
+		switch c.Query(key) {
+		case "true":
+			query[key] = true
+		case "false":
+			query[key] = &bson.M{
+				"$ne": true,
+			}
+		}
+	}
+
 	disks, count, err := aggregate.GetDiskPaged(db, &query, page, pageCount)
 	if err != nil {
 		utils.AbortWithError(c, 500, err)
