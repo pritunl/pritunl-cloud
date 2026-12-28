@@ -59,6 +59,26 @@ func GetOne(db *database.Database, query *bson.M) (inst *Instance, err error) {
 	return
 }
 
+func Exists(db *database.Database, instId bson.ObjectID) (
+	exists bool, err error) {
+
+	coll := db.Instances()
+
+	n, err := coll.CountDocuments(db, &bson.M{
+		"_id": instId,
+	})
+	if err != nil {
+		err = database.ParseError(err)
+		return
+	}
+
+	if n > 0 {
+		exists = true
+	}
+
+	return
+}
+
 func ExistsIp(db *database.Database, addr string) (exists bool, err error) {
 	coll := db.Instances()
 
