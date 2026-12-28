@@ -152,6 +152,46 @@ func GetAllSorted(db *database.Database, query *bson.M) (
 	return
 }
 
+func GetAllIds(db *database.Database, query *bson.M) (
+	deplyIds []bson.ObjectID, err error) {
+
+	coll := db.Deployments()
+	deplyIds = []bson.ObjectID{}
+
+	cursor, err := coll.Find(
+		db,
+		query,
+		options.Find().
+			SetProjection(bson.M{
+				"_id": 1,
+			}),
+	)
+	if err != nil {
+		err = database.ParseError(err)
+		return
+	}
+	defer cursor.Close(db)
+
+	for cursor.Next(db) {
+		deply := &Deployment{}
+		err = cursor.Decode(deply)
+		if err != nil {
+			err = database.ParseError(err)
+			return
+		}
+
+		deplyIds = append(deplyIds, deply.Id)
+	}
+
+	err = cursor.Err()
+	if err != nil {
+		err = database.ParseError(err)
+		return
+	}
+
+	return
+}
+
 func GetAllActiveIds(db *database.Database) (deplyIds set.Set, err error) {
 	coll := db.Deployments()
 	deplyIds = set.NewSet()
