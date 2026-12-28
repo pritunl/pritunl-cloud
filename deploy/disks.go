@@ -713,12 +713,30 @@ func (d *Disks) scheduleBackup(dsk *disk.Disk) {
 	}()
 }
 
-func (d *Disks) owned(dsk *disk.Disk) bool {
+func (d *Disks) owned(db *database.Database, dsk *disk.Disk) bool {
 	if dsk.Type != disk.Lvm || dsk.Instance.IsZero() {
 		return true
 	}
 
-	return d.stat.GetInstace(dsk.Instance) != nil
+	if d.stat.GetInstace(dsk.Instance) != nil {
+		return true
+	}
+
+	if dsk.State != disk.Provision && dsk.Action == "" {
+		return false
+	}
+
+	exists, err := instance.Exists(db, dsk.Instance)
+	if err != nil {
+		logrus.WithFields(logrus.Fields{
+			"disk_id":     dsk.Id.Hex(),
+			"instance_id": dsk.Instance.Hex(),
+			"error":       err,
+		}).Error("deploy: Failed to check disk instance")
+		return false
+	}
+
+	return !exists
 }
 
 func (d *Disks) syncShape(db *database.Database, dsk *disk.Disk) {
@@ -743,7 +761,7 @@ func (d *Disks) Deploy(db *database.Database) (err error) {
 	}
 
 	for _, dsk := range disks {
-		if !d.owned(dsk) || dsk.Check(node.Self.Id) {
+		if dsk.Check(node.Self.Id) || !d.owned(db, dsk) {
 			continue
 		}
 
