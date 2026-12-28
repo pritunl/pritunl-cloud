@@ -1,8 +1,8 @@
 #!/bin/bash
 set -ev
 NAME="archlinux"
-ISO_URL="https://cofractal-sea.mm.fcix.net/archlinux/iso/latest/archlinux-2026.04.01-x86_64.iso"
-ISO_HASH="f14bf46afbe782d28835aed99bfa2fe447903872cb9f4b21153196d6ed1d48ae"
+ISO_URL="https://cofractal-sea.mm.fcix.net/archlinux/iso/latest/archlinux-2026.12.01-x86_64.iso"
+ISO_HASH="f8afaefe7db7f33017f6b510526f565867b4482977c68e8b2d3b6471f274f468"
 
 sudo mkdir -p /var/lib/virt/iso
 sudo mkdir -p /var/lib/virt/images

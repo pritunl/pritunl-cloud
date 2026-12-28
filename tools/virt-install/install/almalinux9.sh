@@ -1,8 +1,8 @@
 #!/bin/bash
 set -ev
 NAME="almalinux9"
-ISO_URL="https://den.aws.repo.almalinux.org/almalinux/9.8/isos/x86_64/AlmaLinux-9.8-x86_64-dvd.iso"
-ISO_HASH="7a392bdc879afd159b30da39a356b7b26c1ddf618b01549164da9aadbc40d814"
+ISO_URL="https://den.aws.repo.almalinux.org/almalinux/9.9/isos/x86_64/AlmaLinux-9.9-x86_64-dvd.iso"
+ISO_HASH="e591228288e323e1ca8939f07354d547419c384e3ec83ea5206c9cbe93a88478"
 
 sudo mkdir -p /var/lib/virt/iso
 sudo mkdir -p /var/lib/virt/ks

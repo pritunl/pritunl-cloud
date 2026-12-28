@@ -1,8 +1,8 @@
 #!/bin/bash
 set -ev
 NAME="almalinux10"
-ISO_URL="https://den.aws.repo.almalinux.org/almalinux/10.2/isos/x86_64/AlmaLinux-10.2-x86_64-dvd.iso"
-ISO_HASH="90244ac532f67c978831a381b420da8bda363729e1f4cf8fb8991daca70ee287"
+ISO_URL="https://den.aws.repo.almalinux.org/almalinux/10.3/isos/x86_64/AlmaLinux-10.3-x86_64-dvd.iso"
+ISO_HASH="f74ae9c4a8e7e3e70147534856ea276f71649d16c70b7d3ec80d0905a7b93982"
 
 sudo mkdir -p /var/lib/virt/iso
 sudo mkdir -p /var/lib/virt/ks

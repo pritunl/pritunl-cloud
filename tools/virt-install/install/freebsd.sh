@@ -1,8 +1,8 @@
 #!/bin/bash
 set -ev
 NAME="freebsd"
-ISO_URL="https://download.freebsd.org/releases/amd64/amd64/ISO-IMAGES/15.1/FreeBSD-15.1-RELEASE-amd64-dvd1.iso"
-ISO_HASH="027504262c65e096d78bd345d74905a8a7216bbb3c6155d55634ae8328f76c5d"
+ISO_URL="https://download.freebsd.org/releases/amd64/amd64/ISO-IMAGES/15.2/FreeBSD-15.2-RELEASE-amd64-dvd1.iso"
+ISO_HASH="224d357070e6053642c089ac040ec11c0ba7c501851004b3cdb936b0a84ea61a"
 
 sudo mkdir -p /var/lib/virt/iso
 sudo mkdir -p /var/lib/virt/ks

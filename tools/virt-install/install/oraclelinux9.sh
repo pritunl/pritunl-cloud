@@ -1,8 +1,8 @@
 #!/bin/bash
 set -ev
 NAME="oraclelinux9"
-ISO_URL="https://yum.oracle.com/ISOS/OracleLinux/OL9/u8/x86_64/OracleLinux-R9-U8-x86_64-dvd.iso"
-ISO_HASH="91bb95cb8e4d1ad1c496c9a87efcba3bf9d5ec976474910e9950a3fa8576428b"
+ISO_URL="https://yum.oracle.com/ISOS/OracleLinux/OL9/u9/x86_64/OracleLinux-R9-U9-x86_64-dvd.iso"
+ISO_HASH="d78cbb60d5e3477171006b0e3aa63538481075760cb3992eea4a980490eaade1"
 
 sudo mkdir -p /var/lib/virt/iso
 sudo mkdir -p /var/lib/virt/ks

@@ -1,8 +1,8 @@
 #!/bin/bash
 set -ev
 NAME="rockylinux9"
-ISO_URL="https://sjc.mirror.rackspace.com/rocky/9/isos/x86_64/Rocky-9.8-x86_64-dvd.iso"
-ISO_HASH="d2bcbb64c2d67511adf80d40cd9543391a33aea5860a355b1d26d7f55236d01f"
+ISO_URL="https://sjc.mirror.rackspace.com/rocky/9/isos/x86_64/Rocky-9.9-x86_64-dvd.iso"
+ISO_HASH="ace30c575470160d8f6bad42e751bde492d117034da63d4ec55c9b9f04da9263"
 
 sudo mkdir -p /var/lib/virt/iso
 sudo mkdir -p /var/lib/virt/ks
