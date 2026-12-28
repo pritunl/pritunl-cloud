@@ -266,6 +266,15 @@ func plansGet(c *gin.Context) {
 			}
 		}
 
+		comment := strings.TrimSpace(c.Query("comment"))
+		if comment != "" {
+			query["comment"] = &bson.M{
+				"$regex": fmt.Sprintf(".*%s.*",
+					regexp.QuoteMeta(comment)),
+				"$options": "i",
+			}
+		}
+
 		plans, count, err := plan.GetAllPaged(db, &query, page, pageCount)
 		if err != nil {
 			utils.AbortWithError(c, 500, err)
