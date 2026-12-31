@@ -3,36 +3,15 @@ import * as React from 'react';
 import * as Constants from '../Constants';
 import * as BlockTypes from '../types/BlockTypes';
 import SearchInput from './SearchInput';
+import FilterPanel from './FilterPanel';
+import FilterGroup from './FilterGroup';
+import FilterField from './FilterField';
 import * as OrganizationTypes from "../types/OrganizationTypes";
 
 interface Props {
 	filter: BlockTypes.Filter;
 	onFilter: (filter: BlockTypes.Filter) => void;
 }
-
-const css = {
-	filters: {
-		margin: '-15px 0 5px 0',
-	} as React.CSSProperties,
-	input: {
-		width: '200px',
-		margin: '5px',
-	} as React.CSSProperties,
-	shortInput: {
-		width: '180px',
-		margin: '5px',
-	} as React.CSSProperties,
-	role: {
-		width: '150px',
-		margin: '5px',
-	} as React.CSSProperties,
-	type: {
-		margin: '5px',
-	} as React.CSSProperties,
-	check: {
-		margin: '12px 5px 8px 5px',
-	} as React.CSSProperties,
-};
 
 export default class BlocksFilter extends React.Component<Props, {}> {
 	constructor(props: any, context: any) {
@@ -47,61 +26,63 @@ export default class BlocksFilter extends React.Component<Props, {}> {
 			return <div/>;
 		}
 
-		return <div className="layout horizontal wrap" style={css.filters}>
-			<SearchInput
-				style={css.input}
-				placeholder="Block ID"
-				value={this.props.filter.id}
-				onChange={(val: string): void => {
-					let filter = {
-						...this.props.filter,
-					};
+		return <FilterPanel>
+			<FilterGroup icon="bp5-icon-ip-address" title="Block">
+				<FilterField label="ID" active={!!this.props.filter.id}>
+					<SearchInput
+						value={this.props.filter.id}
+						onChange={(val: string): void => {
+							let filter = {
+								...this.props.filter,
+							};
 
-					if (val) {
-						filter.id = val;
-					} else {
-						delete filter.id;
-					}
+							if (val) {
+								filter.id = val;
+							} else {
+								delete filter.id;
+							}
 
-					this.props.onFilter(filter);
-				}}
-			/>
-			<SearchInput
-				style={css.input}
-				placeholder="Name"
-				value={this.props.filter.name}
-				onChange={(val: string): void => {
-					let filter = {
-						...this.props.filter,
-					};
+							this.props.onFilter(filter);
+						}}
+					/>
+				</FilterField>
+				<FilterField label="Name" active={!!this.props.filter.name}>
+					<SearchInput
+						value={this.props.filter.name}
+						onChange={(val: string): void => {
+							let filter = {
+								...this.props.filter,
+							};
 
-					if (val) {
-						filter.name = val;
-					} else {
-						delete filter.name;
-					}
+							if (val) {
+								filter.name = val;
+							} else {
+								delete filter.name;
+							}
 
-					this.props.onFilter(filter);
-				}}
-			/>
-			<SearchInput
-				style={css.shortInput}
-				placeholder="Comment"
-				value={this.props.filter.comment}
-				onChange={(val: string): void => {
-					let filter = {
-						...this.props.filter,
-					};
+							this.props.onFilter(filter);
+						}}
+					/>
+				</FilterField>
+				<FilterField label="Comment" active={!!this.props.filter.comment}>
+					<SearchInput
+						value={this.props.filter.comment}
+						onChange={(val: string): void => {
+							let filter = {
+								...this.props.filter,
+							};
 
-					if (val) {
-						filter.comment = val;
-					} else {
-						delete filter.comment;
-					}
+							if (val) {
+								filter.comment = val;
+							} else {
+								delete filter.comment;
+							}
 
-					this.props.onFilter(filter);
-				}}
-			/>
-		</div>;
+							this.props.onFilter(filter);
+						}}
+					/>
+				</FilterField>
+			</FilterGroup>
+		</FilterPanel>;
 	}
 }
