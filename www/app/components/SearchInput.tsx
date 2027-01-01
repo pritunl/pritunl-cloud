@@ -5,8 +5,8 @@ import * as Blueprint from '@blueprintjs/core';
 type OnChange = (val: string) => void;
 
 interface Props {
-	style: React.CSSProperties;
-	placeholder: string;
+	style?: React.CSSProperties;
+	placeholder?: string;
 	value: string;
 	dynamic?: boolean;
 	exactDefault?: boolean;
