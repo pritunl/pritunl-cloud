@@ -3,6 +3,9 @@ import * as React from 'react';
 import * as Constants from '../Constants';
 import * as DomainTypes from '../types/DomainTypes';
 import SearchInput from './SearchInput';
+import FilterPanel from './FilterPanel';
+import FilterGroup from './FilterGroup';
+import FilterField from './FilterField';
 import * as OrganizationTypes from "../types/OrganizationTypes";
 
 interface Props {
@@ -10,26 +13,6 @@ interface Props {
 	onFilter: (filter: DomainTypes.Filter) => void;
 	organizations: OrganizationTypes.OrganizationsRo;
 }
-
-const css = {
-	filters: {
-		margin: '-15px 0 5px 0',
-	} as React.CSSProperties,
-	input: {
-		width: '200px',
-		margin: '5px',
-	} as React.CSSProperties,
-	role: {
-		width: '150px',
-		margin: '5px',
-	} as React.CSSProperties,
-	type: {
-		margin: '5px',
-	} as React.CSSProperties,
-	check: {
-		margin: '12px 5px 8px 5px',
-	} as React.CSSProperties,
-};
 
 export default class DomainsFilter extends React.Component<Props, {}> {
 	constructor(props: any, context: any) {
@@ -58,65 +41,77 @@ export default class DomainsFilter extends React.Component<Props, {}> {
 			}
 		}
 
-		return <div className="layout horizontal wrap" style={css.filters}>
-			<SearchInput
-				style={css.input}
-				placeholder="Domain ID"
-				value={this.props.filter.id}
-				onChange={(val: string): void => {
-					let filter = {
-						...this.props.filter,
-					};
+		let organizationField: JSX.Element;
+		if (!Constants.user) {
+			organizationField = <FilterField
+				label="Organization"
+				active={!!this.props.filter.organization}
+			>
+				<div className="bp5-select bp5-fill">
+					<select
+						value={this.props.filter.organization || 'any'}
+						onChange={(evt): void => {
+							let filter = {
+								...this.props.filter,
+							};
 
-					if (val) {
-						filter.id = val;
-					} else {
-						delete filter.id;
-					}
+							let val = evt.target.value;
 
-					this.props.onFilter(filter);
-				}}
-			/>
-			<SearchInput
-				style={css.input}
-				placeholder="Name"
-				value={this.props.filter.name}
-				onChange={(val: string): void => {
-					let filter = {
-						...this.props.filter,
-					};
+							if (val === 'any') {
+								delete filter.organization;
+							} else {
+								filter.organization = val;
+							}
 
-					if (val) {
-						filter.name = val;
-					} else {
-						delete filter.name;
-					}
+							this.props.onFilter(filter);
+						}}
+					>
+						{organizationsSelect}
+					</select>
+				</div>
+			</FilterField>;
+		}
 
-					this.props.onFilter(filter);
-				}}
-			/>
-			<div className="bp5-select" style={css.type} hidden={Constants.user}>
-				<select
-					value={this.props.filter.organization || 'any'}
-					onChange={(evt): void => {
-						let filter = {
-							...this.props.filter,
-						};
+		return <FilterPanel>
+			<FilterGroup icon="bp5-icon-map-marker" title="Domain">
+				<FilterField label="ID" active={!!this.props.filter.id}>
+					<SearchInput
+						value={this.props.filter.id}
+						onChange={(val: string): void => {
+							let filter = {
+								...this.props.filter,
+							};
 
-						let val = evt.target.value;
+							if (val) {
+								filter.id = val;
+							} else {
+								delete filter.id;
+							}
 
-						if (val === 'any') {
-							delete filter.organization;
-						} else {
-							filter.organization = val;
-						}
+							this.props.onFilter(filter);
+						}}
+					/>
+				</FilterField>
+				<FilterField label="Name" active={!!this.props.filter.name}>
+					<SearchInput
+						value={this.props.filter.name}
+						onChange={(val: string): void => {
+							let filter = {
+								...this.props.filter,
+							};
 
-						this.props.onFilter(filter);
-					}}
-				>
-					{organizationsSelect}
-				</select>
-			</div>
-		</div>;
+							if (val) {
+								filter.name = val;
+							} else {
+								delete filter.name;
+							}
+
+							this.props.onFilter(filter);
+						}}
+					/>
+				</FilterField>
+				{organizationField}
+			</FilterGroup>
+		</FilterPanel>;
 	}
 }
