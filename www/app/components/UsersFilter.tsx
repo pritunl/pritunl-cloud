@@ -2,32 +2,15 @@
 import * as React from 'react';
 import * as UserTypes from '../types/UserTypes';
 import SearchInput from './SearchInput';
-import SwitchNull from './SwitchNull';
+import FilterPanel from './FilterPanel';
+import FilterGroup from './FilterGroup';
+import FilterField from './FilterField';
+import FilterSwitch from './FilterSwitch';
 
 interface Props {
 	filter: UserTypes.Filter;
 	onFilter: (filter: UserTypes.Filter) => void;
 }
-
-const css = {
-	filters: {
-		margin: '-15px 0 5px 0',
-	} as React.CSSProperties,
-	input: {
-		width: '200px',
-		margin: '5px',
-	} as React.CSSProperties,
-	role: {
-		width: '150px',
-		margin: '5px',
-	} as React.CSSProperties,
-	type: {
-		margin: '5px',
-	} as React.CSSProperties,
-	check: {
-		margin: '12px 5px 8px 5px',
-	} as React.CSSProperties,
-};
 
 export default class UsersFilter extends React.Component<Props, {}> {
 	constructor(props: any, context: any) {
@@ -42,129 +25,133 @@ export default class UsersFilter extends React.Component<Props, {}> {
 			return <div/>;
 		}
 
-		return <div className="layout horizontal wrap" style={css.filters}>
-			<SearchInput
-				style={css.input}
-				placeholder="User ID"
-				value={this.props.filter.id}
-				onChange={(val: string): void => {
-					let filter = {
-						...this.props.filter,
-					};
+		return <FilterPanel>
+			<FilterGroup icon="bp5-icon-people" title="User">
+				<FilterField label="ID" active={!!this.props.filter.id}>
+					<SearchInput
+						value={this.props.filter.id}
+						onChange={(val: string): void => {
+							let filter = {
+								...this.props.filter,
+							};
 
-					if (val) {
-						filter.id = val;
-					} else {
-						delete filter.id;
-					}
+							if (val) {
+								filter.id = val;
+							} else {
+								delete filter.id;
+							}
 
-					this.props.onFilter(filter);
-				}}
-			/>
-			<SearchInput
-				style={css.input}
-				placeholder="Username"
-				value={this.props.filter.username}
-				onChange={(val: string): void => {
-					let filter = {
-						...this.props.filter,
-					};
+							this.props.onFilter(filter);
+						}}
+					/>
+				</FilterField>
+				<FilterField label="Username" active={!!this.props.filter.username}>
+					<SearchInput
+						value={this.props.filter.username}
+						onChange={(val: string): void => {
+							let filter = {
+								...this.props.filter,
+							};
 
-					if (val) {
-						filter.username = val;
-					} else {
-						delete filter.username;
-					}
+							if (val) {
+								filter.username = val;
+							} else {
+								delete filter.username;
+							}
 
-					this.props.onFilter(filter);
-				}}
-			/>
-			<SearchInput
-				style={css.role}
-				placeholder="Role"
-				value={this.props.filter.role}
-				onChange={(val: string): void => {
-					let filter = {
-						...this.props.filter,
-					};
+							this.props.onFilter(filter);
+						}}
+					/>
+				</FilterField>
+				<FilterField label="Role" active={!!this.props.filter.role}>
+					<SearchInput
+						value={this.props.filter.role}
+						onChange={(val: string): void => {
+							let filter = {
+								...this.props.filter,
+							};
 
-					if (val) {
-						filter.role = val;
-					} else {
-						delete filter.role;
-					}
+							if (val) {
+								filter.role = val;
+							} else {
+								delete filter.role;
+							}
 
-					this.props.onFilter(filter);
-				}}
-			/>
-			<div className="bp5-select" style={css.type}>
-				<select
-					value={this.props.filter.type || 'any'}
-					onChange={(evt): void => {
+							this.props.onFilter(filter);
+						}}
+					/>
+				</FilterField>
+			</FilterGroup>
+			<FilterGroup icon="bp5-icon-id-number" title="Account">
+				<FilterField label="Type" active={!!this.props.filter.type}>
+					<div className="bp5-select bp5-fill">
+						<select
+							value={this.props.filter.type || 'any'}
+							onChange={(evt): void => {
+								let filter = {
+									...this.props.filter,
+								};
+
+								let val = evt.target.value;
+
+								if (val === 'any') {
+									delete filter.type;
+								} else {
+									filter.type = val;
+								}
+
+								this.props.onFilter(filter);
+							}}
+						>
+							<option value="any">Any</option>
+							<option value="local">Local</option>
+							<option value="azure">Azure</option>
+							<option value="google">Google</option>
+							<option value="onelogin">OneLogin</option>
+							<option value="okta">Okta</option>
+							<option value="api">API</option>
+						</select>
+					</div>
+				</FilterField>
+				<FilterSwitch
+					label="Administrator"
+					checked={this.props.filter.administrator}
+					onToggle={(): void => {
 						let filter = {
 							...this.props.filter,
 						};
 
-						let val = evt.target.value;
-
-						if (val === 'any') {
-							delete filter.type;
+						if (filter.administrator === undefined) {
+							filter.administrator = true;
+						} else if (filter.administrator === true) {
+							filter.administrator = false;
 						} else {
-							filter.type = val;
+							delete filter.administrator;
 						}
 
 						this.props.onFilter(filter);
 					}}
-				>
-					<option value="any">Any</option>
-					<option value="local">Local</option>
-					<option value="azure">Azure</option>
-					<option value="google">Google</option>
-					<option value="onelogin">OneLogin</option>
-					<option value="okta">Okta</option>
-					<option value="api">API</option>
-				</select>
-			</div>
-			<SwitchNull
-				style={css.check}
-				label="Administrator"
-				checked={this.props.filter.administrator}
-				onToggle={(): void => {
-					let filter = {
-						...this.props.filter,
-					};
+				/>
+				<FilterSwitch
+					label="Disabled"
+					checked={this.props.filter.disabled}
+					onToggle={(): void => {
+						let filter = {
+							...this.props.filter,
+						};
 
-					if (filter.administrator === undefined) {
-						filter.administrator = true;
-					} else if (filter.administrator === true) {
-						filter.administrator = false;
-					} else {
-						delete filter.administrator;
-					}
+						if (filter.disabled === undefined) {
+							filter.disabled = true;
+						} else if (filter.disabled === true) {
+							filter.disabled = false;
+						} else {
+							delete filter.disabled;
+						}
 
-					this.props.onFilter(filter);
-				}}
-			/>
-			<SwitchNull
-				style={css.check}
-				label="Disabled"
-				checked={this.props.filter.disabled}
-				onToggle={(): void => {
-					let filter = {
-						...this.props.filter,
-					};
-
-					if (filter.disabled === undefined) {
-						filter.disabled = true;
-					} else if (filter.disabled === true) {
-						filter.disabled = false;
-					} else {
-						delete filter.disabled;
-					}
-
-					this.props.onFilter(filter);
-				}}
-			/>
-		</div>;
+						this.props.onFilter(filter);
+					}}
+				/>
+			</FilterGroup>
+		</FilterPanel>;
 	}
 }
